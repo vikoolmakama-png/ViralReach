@@ -58,6 +58,61 @@ def init_db():
         )
     """)
 
+
+    # Create core tables before running migrations that alter them.
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS deposits (
+            id SERIAL PRIMARY KEY,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            amount_kobo BIGINT NOT NULL,
+            payment_reference VARCHAR(150),
+            sender_name VARCHAR(150),
+            status VARCHAR(30) DEFAULT 'pending',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS withdrawals (
+            id SERIAL PRIMARY KEY,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            amount_kobo BIGINT NOT NULL,
+            wallet_type VARCHAR(20) DEFAULT 'task',
+            account_name VARCHAR(150),
+            bank_name VARCHAR(100),
+            account_number VARCHAR(50),
+            status VARCHAR(30) DEFAULT 'pending',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            reviewed_at TIMESTAMP
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS tasks (
+            id SERIAL PRIMARY KEY,
+            title VARCHAR(200) NOT NULL,
+            description TEXT,
+            reward_kobo BIGINT DEFAULT 0,
+            reward_points BIGINT DEFAULT 0,
+            task_link TEXT,
+            status VARCHAR(20) DEFAULT 'active',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sponsored_tasks (
+            id SERIAL PRIMARY KEY,
+            title VARCHAR(200) NOT NULL,
+            description TEXT,
+            reward_kobo BIGINT DEFAULT 0,
+            sponsor_name VARCHAR(150),
+            task_link TEXT,
+            status VARCHAR(20) DEFAULT 'active',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
     cur.execute("""
         ALTER TABLE users
         ADD COLUMN IF NOT EXISTS referral_code VARCHAR(20) UNIQUE
@@ -1612,6 +1667,8 @@ def admin_delete_item(kind, item_id):
     return redirect(url_for("admin_dashboard") + "#" + kind)
 
 
+# Run database initialization when Gunicorn imports this application.
+init_db()
+
 if __name__ == "__main__":
-    init_db()
     app.run(host="0.0.0.0", port=5000, debug=True)

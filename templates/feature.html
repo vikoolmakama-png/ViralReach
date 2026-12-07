@@ -89,22 +89,60 @@ TAP<br>+10 POINTS
 </form>
 
 <script>
-document.getElementById("copyAccount").addEventListener("click", async function () {
-    const number = document.getElementById("depositAccount").textContent.trim();
-    const message = document.getElementById("copyMessage");
-    try {
-        await navigator.clipboard.writeText(number);
-        message.textContent = "✓ Account number copied!";
-    } catch (e) {
-        const field = document.createElement("textarea");
-        field.value = number;
-        document.body.appendChild(field);
-        field.select();
-        const copied = document.execCommand("copy");
-        field.remove();
-        message.textContent = copied ? "✓ Account number copied!" : "Please copy the number manually.";
-    }
+const button = document.getElementById("tapButton");
+const message = document.getElementById("tapMessage");
+const pointsDisplay = document.getElementById("points");
+const nairaDisplay = document.getElementById("naira");
+
+let queuedTaps = 0;
+let processing = false;
+
+button.addEventListener("click", () => {
+    queuedTaps++;
+    message.textContent = queuedTaps + " tap(s) queued...";
+    processTaps();
 });
+
+async function processTaps() {
+    if (processing) return;
+    processing = true;
+    button.disabled = true;
+
+    try {
+        while (queuedTaps > 0) {
+            queuedTaps--;
+
+            const response = await fetch("/tap-earn/tap", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: "csrf_token=" + encodeURIComponent({{ tap_csrf|tojson }})
+            });
+
+            const data = await response.json();
+
+            if (data.points !== undefined) {
+                pointsDisplay.textContent = data.points;
+                nairaDisplay.textContent = "₦" + (data.points / 10).toFixed(2);
+            }
+
+            if (!data.success) {
+                queuedTaps = 0;
+                message.textContent = data.message || "Tap failed. Try again.";
+                break;
+            }
+
+            message.textContent = "+10 POINTS ADDED SUCCESSFULLY!";
+        }
+    } catch (error) {
+        queuedTaps = 0;
+        message.textContent = "Connection problem. Please try again.";
+    } finally {
+        processing = false;
+        button.disabled = false;
+    }
+}
 </script>
 
 {% else %}

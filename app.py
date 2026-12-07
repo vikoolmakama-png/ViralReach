@@ -28,6 +28,24 @@ def init_db():
     cur = conn.cursor()
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS admin_users (
+            id SERIAL PRIMARY KEY,
+            email VARCHAR(150) UNIQUE NOT NULL,
+            password TEXT NOT NULL
+        )
+    """)
+
+    admin_email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+    admin_password = os.environ.get("ADMIN_PASSWORD", "")
+
+    if admin_email and admin_password:
+        cur.execute("""
+            INSERT INTO admin_users (email, password)
+            VALUES (%s, %s)
+            ON CONFLICT (email) DO NOTHING
+        """, (admin_email, generate_password_hash(admin_password)))
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id SERIAL PRIMARY KEY,
             fullname VARCHAR(120) NOT NULL,

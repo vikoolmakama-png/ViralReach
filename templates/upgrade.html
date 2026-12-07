@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premium Upgrade | Viral Reach</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;font-family:Arial,sans-serif;color:#eaf6ff;
+ background:radial-gradient(ellipse at top,#0756a8 0%,#031b40 48%,#010b20 100%);
+ min-height:100vh
+}
+.container{max-width:460px;margin:20px auto}
+.header{text-align:center;padding:22px 10px}
+.header .icon{font-size:50px;filter:drop-shadow(0 0 14px #29c9ff)}
+.header h1{font-size:27px;margin:10px 0;color:#8ee8ff;text-shadow:0 0 14px #009dff}
+.header p{color:#b5dfff;margin:0}
+.card{
+ background:linear-gradient(145deg,#092e60,#061d42);
+ color:#eaf6ff;padding:20px;border-radius:20px;margin-bottom:17px;
+ border:1px solid #147bdc;box-shadow:0 0 12px #087dff66, inset 0 0 18px #087dff18
+}
+.balance-label{font-size:13px;color:#9bc9f2}
+.balance{font-size:30px;font-weight:800;color:#51d9ff;margin:8px 0;text-shadow:0 0 12px #00aaff}
+.status{
+ display:inline-block;padding:7px 12px;border-radius:30px;
+ background:#073d78;color:#8ee8ff;font-size:12px;font-weight:bold;
+ border:1px solid #168bff;box-shadow:0 0 10px #087dff55
+}
+h2{font-size:18px;margin:0 0 15px;color:#72dfff;text-shadow:0 0 8px #008cff}
+.benefit{
+ display:flex;justify-content:space-between;gap:12px;
+ padding:12px 0;border-bottom:1px solid #164b7d;font-size:14px
+}
+.benefit:last-child{border:0}
+.benefit span{color:#b5d6f5}
+.benefit strong{color:#62dcff;text-align:right;text-shadow:0 0 7px #008cff}
+.fee{
+ text-align:center;padding:17px;background:linear-gradient(135deg,#073c78,#052752);
+ border:1px solid #168bff;border-radius:14px;margin-top:17px;
+ box-shadow:0 0 15px #007bff55
+}
+.fee small{color:#a8d9ff}
+.fee strong{display:block;font-size:30px;color:#63e4ff;margin-top:5px;text-shadow:0 0 12px #00aaff}
+button{
+ width:100%;border:1px solid #69eaff;border-radius:13px;padding:16px;margin-top:18px;
+ color:#fff;background:linear-gradient(90deg,#0757c8,#008fe8);
+ font-size:16px;font-weight:800;cursor:pointer;
+ box-shadow:0 0 12px #008cff,0 0 25px #006dff66;
+ text-shadow:0 0 7px #fff
+}
+button:active{transform:scale(.98)}
+.back{display:block;text-align:center;color:#8edfff;text-decoration:none;padding:16px;font-weight:bold}
+.note{text-align:center;color:#a9d6fa;font-size:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="container">
+ <div class="header">
+  <div class="icon">💎</div>
+  <h1>PREMIUM MEMBERSHIP</h1>
+  <p>Unlock more opportunities with Viral Reach</p>
+ </div>
+
+ <div class="card">
+  <span class="status">CURRENT PLAN: {{ membership }}</span>
+  <p class="balance-label">Your wallet balance</p>
+  <div class="balance">₦{{ "{:,.2f}".format(wallet / 100) }}</div>
+  <div class="fee">
+   <small>PREMIUM UPGRADE FEE</small>
+   <strong>₦1,000</strong>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>✨ Premium Benefits</h2>
+  <div class="benefit"><span>Welcome bonus</span><strong>100 coins</strong></div>
+  <div class="benefit"><span>Mission task</span><strong>500 coins</strong></div>
+  <div class="benefit"><span>Sponsored post</span><strong>500 coins</strong></div>
+  <div class="benefit"><span>Referral bonus</span><strong>5,000 coins</strong></div>
+  <div class="benefit"><span>Minimum withdrawal</span><strong>2,000 coins</strong></div>
+  <div class="benefit"><span>Referral withdrawal</span><strong>6,000 coins</strong></div>
+
+  {% if membership == 'Premium' %}
+   <p style="color:#07834c;font-weight:bold;text-align:center;margin-bottom:0">
+    ✓ Your Premium membership is active.
+   </p>
+  {% else %}
+   <form method="POST" action="{{ url_for('upgrade_membership') }}">
+    <button type="submit">UPGRADE FOR ₦1,000</button>
+   </form>
+   <p class="note">Your wallet will be checked before activation. ₦1,000 will be deducted only if your balance is sufficient.</p>
+  {% endif %}
+ </div>
+
+ <a class="back" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+</div>
+</body>
+</html>

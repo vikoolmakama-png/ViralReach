@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | Viral Reach</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+*{box-sizing:border-box}
+body.auth-body{margin:0;min-height:100vh;padding:12px;background:#061326}
+.tap-wrap{width:100%;max-width:430px;margin:auto;text-align:center}
+.tap-box{width:100%;padding:22px 16px;border-radius:24px;background:linear-gradient(155deg,#102c4b,#071629);border:1px solid #164d70;box-shadow:0 12px 35px #0006}
+.tap-logo{font-size:24px;font-weight:900;color:#00eaff;margin-bottom:8px}
+.tap-title{font-size:25px;font-weight:900;color:white;margin:8px 0}
+.tap-sub{color:#a9c4d8;font-size:14px}
+.balance-label{color:#9dbbd0;margin-top:22px;font-size:13px}
+.points{font-size:clamp(32px,10vw,46px);font-weight:900;color:#00eaff;margin:5px}
+.naira{font-size:23px;font-weight:bold;color:#20e6a0;margin-bottom:20px}
+.tap-button{width:min(68vw,245px);height:min(68vw,245px);max-width:245px;max-height:245px;border-radius:50%;border:5px solid #48edff;background:radial-gradient(circle at 35% 30%,#2189ba,#075078 55%,#06233f);color:white;font-size:25px;font-weight:900;box-shadow:0 0 18px #00dfff, inset 0 0 25px #54dfff66;touch-action:manipulation;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.tap-button:active{transform:scale(.96);background:#0877a7}
+.tap-button:disabled{opacity:.75}
+.tap-message{min-height:24px;color:#00eaff;font-size:14px;margin:18px 0 8px}
+.conversion{color:#b8cede;font-size:13px;margin:8px}
+.back-button{display:block;margin-top:20px;padding:14px;border-radius:12px;background:#087eaa;color:white;text-decoration:none;font-weight:bold}
+@media(max-height:650px){body.auth-body{padding:6px}.tap-box{padding:12px}.tap-button{width:min(48vw,175px);height:min(48vw,175px);font-size:21px}.balance-label{margin-top:10px}.naira{margin-bottom:10px}.tap-message{margin:8px 0}}
+</style>
+</head>
+<body class="auth-body">
+<div class="tap-wrap">
+<div class="tap-box">
+<div class="tap-logo">VIRAL REACH</div>
+<h1 class="tap-title">{{ title }}</h1>
+
+{% if is_tap_earn %}
+<p class="tap-sub">Tap and earn points instantly!</p>
+<div class="balance-label">YOUR TOTAL POINTS</div>
+<div class="points" id="points">{{ tap_points }}</div>
+<div class="naira" id="naira">₦{{ "%.2f"|format(tap_points / 10) }}</div>
+
+<button type="button" class="tap-button" id="tapButton">
+TAP<br>+10 POINTS
+</button>
+
+<div class="tap-message" id="tapMessage" aria-live="polite">Ready! Start tapping.</div>
+<p class="conversion">10 points = ₦1</p>
+{% elif title == "Deposit" %}
+{% with messages = get_flashed_messages() %}
+{% for message in messages %}
+<p style="color:#ffcf70;font-size:14px">{{ message }}</p>
+{% endfor %}
+{% endwith %}
+
+{% if session.get('deposit_amount_kobo') %}
+<div style="margin:20px 0;padding:22px 16px;background:linear-gradient(145deg,#123e60,#071629);border:1px solid #00d9ff;border-radius:20px;text-align:center;box-shadow:0 8px 25px #0006">
+    <div style="font-size:12px;letter-spacing:2px;color:#8ecde5">YOUR DEPOSIT AMOUNT</div>
+    <div style="font-size:32px;font-weight:900;color:#20e6a0;margin:8px 0">
+        ₦{{ '{:,.2f}'.format(session.get('deposit_amount_kobo',0)/100) }}
+    </div>
+    <div style="height:1px;background:#ffffff22;margin:18px 0"></div>
+    <div style="color:#9dbbd0;font-size:12px;letter-spacing:2px">BANK NAME</div>
+    <h2 style="color:#00eaff;margin:7px 0 18px">Flutterwave MFB</h2>
+    <div style="color:#9dbbd0;font-size:12px;letter-spacing:2px">ACCOUNT NUMBER</div>
+    <div id="depositAccount" style="font-size:29px;font-weight:900;letter-spacing:2px;color:white;margin:10px 0">9606192934</div>
+    <button type="button" id="copyAccount" style="width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(90deg,#00c6e8,#087eaa);color:white;font-size:15px;font-weight:900;cursor:pointer">
+        📋 COPY ACCOUNT NUMBER
+    </button>
+    <div id="copyMessage" style="color:#20e6a0;font-size:13px;margin-top:9px" aria-live="polite"></div>
+    <div style="color:#9dbbd0;font-size:12px;letter-spacing:2px;margin-top:20px">ACCOUNT NAME</div>
+    <h3 style="color:#20e6a0;margin:7px 0">CELESTINA OPEYEMI</h3>
+</div>
+
+<p style="color:#ffcf70;font-size:13px">
+    Transfer exactly the amount shown above. After transferring, enter the name on the sending account below.
+</p>
+
+<form method="POST" action="{{ url_for('feature_page', feature='deposit') }}" style="text-align:left">
+    <input type="hidden" name="step" value="payment">
+    <label style="display:block;color:white;margin:16px 0 6px">Sender's name</label>
+    <input type="text" name="sender_name" maxlength="150" required placeholder="Name on sending account" style="width:100%;padding:14px;border-radius:10px;background:#061326;color:white;border:1px solid #164d70;font-size:16px">
+    <button type="submit" style="width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:#087eaa;color:white;font-weight:bold;font-size:16px">
+        I HAVE MADE PAYMENT
+    </button>
+</form>
+
+<form method="GET" action="{{ url_for('feature_page', feature='deposit') }}">
+    <button type="submit" style="width:100%;margin-top:10px;padding:12px;border:1px solid #164d70;border-radius:10px;background:transparent;color:#9dbbd0">
+        CHANGE AMOUNT
+    </button>
+</form>
+
+<script>
+document.getElementById("copyAccount").addEventListener("click", async function () {
+    const number = document.getElementById("depositAccount").textContent.trim();
+    const message = document.getElementById("copyMessage");
+    try {
+        await navigator.clipboard.writeText(number);
+        message.textContent = "✓ Account number copied!";
+    } catch (e) {
+        const field = document.createElement("textarea");
+        field.value = number;
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        message.textContent = copied ? "✓ Account number copied!" : "Please copy the number manually.";
+    }
+});
+</script>
+
+{% else %}
+<div class="tap-sub">Enter the amount you want to deposit.</div>
+<div style="margin:22px 0;padding:20px;background:#102c4b;border:1px solid #164d70;border-radius:18px">
+    <div style="color:#9dbbd0;font-size:13px">MINIMUM DEPOSIT</div>
+    <div style="font-size:30px;font-weight:900;color:#20e6a0">₦1,000</div>
+</div>
+<form method="POST" action="{{ url_for('feature_page', feature='deposit') }}" style="text-align:left">
+    <input type="hidden" name="step" value="amount">
+    <label style="display:block;color:white;margin:12px 0 6px">Amount to deposit (₦)</label>
+    <input type="number" name="amount" min="1000" step="0.01" required placeholder="Enter amount (minimum ₦1,000)" style="width:100%;padding:15px;border-radius:10px;background:#061326;color:white;border:1px solid #164d70;font-size:17px">
+    <button type="submit" style="width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:#087eaa;color:white;font-size:16px;font-weight:bold">
+        CONTINUE TO PAYMENT →
+    </button>
+</form>
+{% endif %}
+
+{% else %}
+<div class="tap-sub">Welcome to your {{ title }} section.</div>
+<p>This section is being prepared.</p>
+{% endif %}
+
+<a href="{{ url_for('dashboard') }}" class="back-button">← BACK TO DASHBOARD</a>
+</div>
+</div>
+
+{% if is_tap_earn %}
+<script>
+const button = document.getElementById("tapButton");
+const message = document.getElementById("tapMessage");
+let sending = false;
+
+button.addEventListener("click", async () => {
+    if (sending) return;
+    sending = true;
+    button.disabled = true;
+    message.textContent = "Adding points...";
+
+    try {
+        const response = await fetch("/tap-earn/tap", {
+            method: "POST",
+            headers: {"Content-Type": "application/x-www-form-urlencoded"},
+            body: "csrf_token=" + encodeURIComponent({{ tap_csrf|tojson }})
+        });
+
+        const data = await response.json();
+
+        if (data.points !== undefined) {
+            document.getElementById("points").textContent = data.points;
+            document.getElementById("naira").textContent =
+                "₦" + (data.points / 10).toFixed(2);
+        }
+
+        message.textContent = data.success
+            ? "+10 POINTS ADDED SUCCESSFULLY!"
+            : (data.message || "Tap failed. Try again.");
+    } catch (error) {
+        message.textContent = "Connection problem. Try again.";
+    } finally {
+        sending = false;
+        button.disabled = false;
+    }
+});
+</script>
+{% endif %}
+</body>
+</html>

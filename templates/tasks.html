@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Available Tasks | Viral Reach</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#061326;
+    color:#eaf4ff;
+}
+.nav{
+    background:#09264b;
+    border-bottom:1px solid #164d80;
+    padding:20px 16px;
+}
+.nav-inner{
+    max-width:750px;
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.logo{font-size:21px;font-weight:900;letter-spacing:1px;color:#fff}
+.logo span{color:#27c5ff}
+.nav-label{font-size:12px;color:#9fc8ed}
+.container{max-width:750px;margin:30px auto;padding:0 15px}
+.heading{margin-bottom:25px}
+.heading h1{font-size:26px;margin:0 0 9px;color:#fff}
+.heading p{color:#9bb5d1;font-size:14px;line-height:1.7}
+.task{
+    background:linear-gradient(145deg,#102d50,#0a1e38);
+    border:1px solid #1b5485;
+    border-radius:15px;
+    padding:21px;
+    margin-bottom:18px;
+    box-shadow:0 8px 22px #0003;
+}
+.task-top{display:flex;justify-content:space-between;align-items:center}
+.badge{
+    background:#123e69;
+    color:#55caff;
+    padding:7px 12px;
+    border-radius:6px;
+    font-size:11px;
+    font-weight:bold;
+}
+.task h2{font-size:19px;margin:17px 0 10px;color:#fff}
+.description{
+    font-size:14px;
+    color:#b0c7df;
+    line-height:1.8;
+    white-space:pre-wrap;
+}
+.reward{
+    margin:18px 0;
+    padding:15px;
+    background:#09284a;
+    border:1px solid #18568b;
+    border-radius:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.reward span{font-size:13px;color:#a9c4df}
+.reward strong{color:#35d4ff;font-size:17px}
+.open,.submit{
+    display:block;
+    width:100%;
+    padding:15px;
+    border-radius:9px;
+    text-align:center;
+    font-size:14px;
+    font-weight:bold;
+    text-decoration:none;
+    cursor:pointer;
+}
+.open{
+    background:#0878d1;
+    color:white;
+    margin-bottom:19px;
+}
+.open:active,.submit:active{transform:scale(.98)}
+label{
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    color:#c9e4ff;
+    margin-bottom:9px;
+}
+input{
+    width:100%;
+    padding:14px;
+    border:1px solid #24577f;
+    border-radius:8px;
+    outline:none;
+    font-size:14px;
+    margin-bottom:12px;
+    background:#06172c;
+    color:white;
+}
+input::placeholder{color:#718ba7}
+input:focus{border-color:#20bfff}
+.submit{
+    background:linear-gradient(100deg,#0865bd,#079ce5);
+    color:white;
+    border:0;
+}
+.status{
+    padding:13px;
+    border-radius:8px;
+    text-align:center;
+    font-size:13px;
+    font-weight:bold;
+    margin-top:13px;
+}
+.approved{background:#103c35;color:#51e5ae;border:1px solid #187d60}
+.pending{background:#44351a;color:#ffcf70;border:1px solid #8b6828}
+.rejected{font-size:13px;color:#ff9292;margin-top:13px}
+.message{
+    background:#10365d;
+    color:#a9ddff;
+    padding:13px;
+    border:1px solid #1d6095;
+    border-radius:8px;
+    margin-bottom:15px;
+    font-size:13px;
+}
+.empty{
+    background:#0c2340;
+    border:1px solid #1b5485;
+    border-radius:12px;
+    text-align:center;
+    padding:35px 15px;
+    color:#a9c4df;
+}
+.back{
+    display:block;
+    text-align:center;
+    padding:14px;
+    background:#0c2746;
+    border:1px solid #205580;
+    border-radius:9px;
+    color:#55caff;
+    text-decoration:none;
+    font-weight:bold;
+    margin-top:25px;
+}
+.footer{text-align:center;color:#6686a8;font-size:12px;padding:22px}
+</style>
+</head>
+
+<body>
+
+<header class="nav">
+    <div class="nav-inner">
+        <div class="logo">VIRAL <span>REACH</span></div>
+        <div class="nav-label">Member Task Center</div>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="heading">
+        <h1>Available Tasks</h1>
+        <p>Choose a task, complete the instructions and submit your external website username for review.</p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+    <div class="message">{{ message }}</div>
+    {% endfor %}
+    {% endwith %}
+
+    {% for t in tasks %}
+    <section class="task">
+
+        <div class="task-top">
+            <span class="badge">{{ "✦ SPONSORED" if t[6] == "sponsored" else "TASK #" ~ loop.index }}</span>
+            <span style="font-size:12px;color:#8291a4">Available</span>
+        </div>
+
+        <h2>{{ t[1] }}</h2>
+
+        <p class="description">{{ t[2] }}</p>
+
+        <div class="reward">
+            <span>Task reward</span>
+            <strong>{{ 500 if membership == "Premium" else 250 }} Coins</strong>
+        </div>
+
+        {% if t[5] == 'approved' %}
+
+        <div class="status approved">✓ Submission Approved</div>
+
+        {% elif t[5] == 'pending' %}
+
+        <div class="status pending">Submission Under Review</div>
+
+        {% else %}
+
+        {% if t[3] %}
+        <a class="open" href="{{ t[3] }}"
+           target="_blank" rel="noopener noreferrer">
+            OPEN TASK
+        </a>
+        {% endif %}
+
+        <form method="POST"
+              action="{{ url_for('submit_sponsored_task', task_id=t[0]) if t[6] == 'sponsored' else url_for('submit_task', task_id=t[0]) }}">
+
+            <label>External Website Username</label>
+
+            <input type="text"
+                   name="external_username"
+                   maxlength="120"
+                   placeholder="Enter the username you used"
+                   required>
+
+            <button type="submit" class="submit">
+                SUBMIT TASK
+            </button>
+        </form>
+
+        {% if t[5] == 'rejected' %}
+        <p class="rejected">Your previous submission was rejected. You can submit again.</p>
+        {% endif %}
+
+        {% endif %}
+
+    </section>
+    {% else %}
+
+    <div class="empty">
+        <h3>No Available Tasks</h3>
+        <p>Please check again later.</p>
+    </div>
+
+    {% endfor %}
+
+    <a class="back" href="{{ url_for('dashboard') }}">
+        ← Back to Dashboard
+    </a>
+
+</main>
+
+<footer class="footer">
+    © VIRAL REACH
+</footer>
+
+</body>
+</html>

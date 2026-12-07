@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Withdraw | Viral Reach</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#061326;color:#fff;font-family:Arial,sans-serif}
+.box{max-width:460px;margin:20px auto;background:#0b2340;border:1px solid #164d70;border-radius:18px;padding:22px}
+h1{text-align:center;color:#00eaff}
+.balance{background:#102d49;padding:14px;border-radius:12px;margin:12px 0}
+.balance strong{color:#20e6a0}
+label{display:block;margin-top:14px;color:#c9dbea}
+input,select{width:100%;padding:13px;margin-top:7px;border-radius:9px;border:1px solid #245477;background:#061a30;color:white;font-size:16px}
+button,a{display:block;width:100%;padding:14px;margin-top:18px;text-align:center;border:0;border-radius:10px;background:#087eaa;color:white;font-weight:bold;text-decoration:none}
+button{cursor:pointer}
+.history{background:#102d49;padding:12px;border-radius:10px;margin-top:10px;overflow-wrap:anywhere}
+.small{color:#b9cede;font-size:13px;line-height:1.6}
+.flash{padding:10px;background:#163c51;border-radius:8px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>💸 Withdraw Earnings</h1>
+<p class="small">Membership: {{ membership }}</p>
+
+<div class="balance">
+Task earnings: <strong>{{ "{:,}".format(task_balance) }} coins</strong>
+<br><span class="small">₦{{ "{:,.2f}".format(task_balance / 10) }}</span>
+</div>
+
+<div class="balance">
+Referral earnings: <strong>{{ "{:,}".format(referral_balance) }} coins</strong>
+<br><span class="small">₦{{ "{:,.2f}".format(referral_balance / 10) }}</span>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="flash">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+
+<form method="POST" action="{{ url_for('withdrawal_page') }}">
+<label>Select earnings wallet</label>
+<select name="wallet_type" id="wallet_type" required>
+<option value="task">Task Earnings</option>
+<option value="referral">Referral Earnings</option>
+</select>
+
+<label>Withdrawal amount (coins)</label>
+<input type="number" name="amount" min="1" step="1" placeholder="Enter coins to withdraw" required>
+
+<p class="small" id="minimum">
+Minimum task withdrawal:
+{% if membership == 'Starter' %}1,200 coins (₦120)
+{% else %}2,000 coins (₦200){% endif %}
+</p>
+
+<label>Bank name</label>
+<input type="text" name="bank_name" placeholder="Enter bank name" required>
+
+<label>Account name</label>
+<input type="text" name="account_name" placeholder="Enter account holder name" required>
+
+<label>Account number</label>
+<input type="text" name="account_number" inputmode="numeric" maxlength="20" placeholder="Enter account number" required>
+
+<button type="submit">SUBMIT WITHDRAWAL REQUEST</button>
+</form>
+
+<h3>Withdrawal history</h3>
+{% for item in history %}
+<div class="history">
+<strong>{{ item[1]|title }} earnings</strong><br>
+₦{{ "{:,.2f}".format(item[0] / 100) }}<br>
+{{ item[2] }} — {{ item[3] }}<br>
+Account: {{ item[4] }}<br>
+Status: {{ item[5]|title }}<br>
+<span class="small">{{ item[6] }}</span>
+</div>
+{% else %}
+<p class="small">No withdrawal requests yet.</p>
+{% endfor %}
+
+<a href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+</div>
+
+<script>
+const wallet = document.getElementById("wallet_type");
+const minimum = document.getElementById("minimum");
+wallet.addEventListener("change", function(){
+    if(this.value === "referral"){
+        minimum.textContent = "Minimum referral withdrawal: 6,000 coins (₦600)";
+    } else {
+        minimum.textContent = "Minimum task withdrawal: {% if membership == 'Starter' %}1,200 coins (₦120){% else %}2,000 coins (₦200){% endif %}";
+    }
+});
+</script>
+</body>
+</html>

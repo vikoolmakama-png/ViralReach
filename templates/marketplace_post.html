@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post Listing | Viral Reach</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#061326;color:white;font-family:Arial,sans-serif}
+.wrap{max-width:600px;margin:25px auto}
+.card{background:#10243b;border:1px solid #164d70;border-radius:16px;padding:20px}
+h1{color:#00eaff}
+label{display:block;margin-top:14px}
+input,textarea{width:100%;padding:13px;margin-top:7px;border-radius:9px;border:1px solid #31536e;background:#071629;color:white}
+textarea{min-height:120px}
+button,.back{display:inline-block;padding:14px 18px;border:0;border-radius:9px;text-decoration:none;font-weight:bold;cursor:pointer}
+button{width:100%;margin-top:18px;background:#087bff;color:white}
+.back{background:#164d70;color:white;margin-bottom:15px}
+.muted{color:#abc2d4;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="{{ url_for('marketplace_page') }}">← Back to Marketplace</a>
+<div class="card">
+<h1>＋ Post Your Listing</h1>
+<p>Your balance: <strong>{{ coins }} coins</strong></p>
+<p class="muted">Publishing each listing costs 1,000 coins.</p>
+
+<form method="POST" action="{{ url_for('marketplace_create') }}" enctype="multipart/form-data">
+<label>Product or service title</label>
+<input name="title" maxlength="150" required placeholder="Example: Logo Design">
+
+<label>Description</label>
+<textarea name="description" required placeholder="Explain what you are offering..."></textarea>
+
+<label>Price</label>
+<input name="price" maxlength="60" required placeholder="Example: ₦5,000">
+
+<label>Contact details</label>
+<input name="contact_details" maxlength="250" required placeholder="WhatsApp number or phone">
+
+<label>Product image (optional)</label>
+<input type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
+
+<button type="submit">Publish Listing — 1,000 Coins</button>
+</form>
+</div>
+</div>
+</body>
+</html>

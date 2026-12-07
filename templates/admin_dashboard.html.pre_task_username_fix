@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIRAL REACH | Admin Dashboard</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+--bg:#050b18;
+--panel:#0d1930;
+--panel2:#101f3b;
+--blue:#1677ff;
+--cyan:#00d9ff;
+--green:#00e6a0;
+--red:#ff4965;
+--text:#edf5ff;
+--muted:#8da5c5;
+--border:#1d3b61;
+}
+
+body{
+background:var(--bg);
+color:var(--text);
+font-family:Arial,sans-serif;
+min-height:100vh;
+}
+
+header{
+height:75px;
+padding:0 25px;
+background:#09152a;
+border-bottom:1px solid var(--border);
+display:flex;
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0;
+z-index:20;
+box-shadow:0 4px 25px rgba(0,0,0,.3);
+}
+
+.logo{
+font-size:21px;
+font-weight:900;
+letter-spacing:2px;
+color:var(--cyan);
+text-shadow:0 0 15px #008cff;
+}
+
+.logo span{color:white}
+
+.header-right{
+display:flex;
+align-items:center;
+gap:15px;
+}
+
+.admin-label{
+font-size:12px;
+color:var(--muted);
+}
+
+.logout{
+background:#172b49;
+border:1px solid #315780;
+color:white;
+text-decoration:none;
+padding:11px 17px;
+border-radius:9px;
+font-size:12px;
+font-weight:bold;
+}
+
+.logout:hover{background:var(--red)}
+
+.layout{
+display:flex;
+max-width:1550px;
+margin:auto;
+}
+
+.sidebar{
+width:225px;
+min-width:225px;
+padding:25px 15px;
+border-right:1px solid var(--border);
+min-height:calc(100vh - 75px);
+background:#081326;
+}
+
+.side-title{
+color:#6683a8;
+font-size:10px;
+letter-spacing:2px;
+margin:10px 12px 15px;
+}
+
+.sidebar a{
+display:block;
+padding:14px;
+margin-bottom:7px;
+border-radius:10px;
+text-decoration:none;
+color:#b8cbe5;
+font-size:13px;
+transition:.25s;
+}
+
+.sidebar a:hover,
+.sidebar a.active{
+background:linear-gradient(100deg,#123c75,#102b4c);
+color:white;
+box-shadow:inset 3px 0 var(--cyan),0 0 15px rgba(0,120,255,.12);
+}
+
+.content{
+flex:1;
+min-width:0;
+padding:28px;
+}
+
+.welcome{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+flex-wrap:wrap;
+margin-bottom:25px;
+}
+
+.welcome h1{
+font-size:27px;
+margin-bottom:7px;
+}
+
+.welcome p{
+font-size:13px;
+color:var(--muted);
+}
+
+.online{
+color:var(--green);
+font-size:12px;
+background:#092d2b;
+padding:10px 14px;
+border-radius:30px;
+border:1px solid #12645a;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:15px;
+margin-bottom:30px;
+}
+
+.stat{
+background:linear-gradient(145deg,#10213d,#0b172b);
+border:1px solid var(--border);
+border-radius:16px;
+padding:21px;
+position:relative;
+overflow:hidden;
+transition:.25s;
+}
+
+.stat:hover{
+transform:translateY(-4px);
+border-color:var(--cyan);
+box-shadow:0 0 20px rgba(0,170,255,.14);
+}
+
+.stat small{
+color:var(--muted);
+font-size:12px;
+}
+
+.stat strong{
+display:block;
+font-size:29px;
+margin-top:12px;
+color:var(--cyan);
+}
+
+.stat-icon{
+position:absolute;
+right:18px;
+top:17px;
+font-size:24px;
+opacity:.65;
+}
+
+.section-title{
+font-size:18px;
+margin:25px 0 15px;
+}
+
+.section-title span{color:var(--cyan)}
+
+.quick-actions{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:15px;
+margin-bottom:30px;
+}
+
+.action-card{
+padding:23px;
+border-radius:15px;
+background:linear-gradient(120deg,#102746,#0c1930);
+border:1px solid #245181;
+}
+
+.action-card h3{
+font-size:16px;
+margin:10px 0 7px;
+}
+
+.action-card p{
+color:var(--muted);
+font-size:12px;
+line-height:1.6;
+margin-bottom:17px;
+}
+
+.action-icon{font-size:28px}
+
+.btn{
+display:inline-block;
+border:0;
+border-radius:9px;
+padding:12px 17px;
+font-size:12px;
+font-weight:bold;
+cursor:pointer;
+color:white;
+background:linear-gradient(100deg,#086bff,#00bde9);
+box-shadow:0 0 14px rgba(0,130,255,.25);
+transition:.25s;
+}
+
+.btn:hover{
+transform:translateY(-2px);
+box-shadow:0 0 22px rgba(0,180,255,.5);
+}
+
+.btn-green{background:#087b56}
+.btn-red{background:#a82d45}
+.btn-small{padding:8px 10px;font-size:11px;margin:2px}
+
+.panel{
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:15px;
+padding:21px;
+margin-bottom:23px;
+scroll-margin-top:95px;
+}
+
+.panel-heading{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+flex-wrap:wrap;
+margin-bottom:18px;
+}
+
+.panel-heading h2{
+font-size:17px;
+}
+
+.panel-heading h2 span{color:var(--cyan)}
+
+.table-wrap{width:100%;overflow-x:auto}
+
+table{
+width:100%;
+border-collapse:collapse;
+min-width:650px;
+font-size:12px;
+}
+
+td,th{
+padding:14px 11px;
+border-bottom:1px solid #203652;
+text-align:left;
+}
+
+th{
+color:var(--cyan);
+font-size:11px;
+text-transform:uppercase;
+letter-spacing:.5px;
+background:#10213a;
+}
+
+td{color:#d2e0f2}
+
+tr:hover td{background:#10213a}
+
+form.inline{display:inline}
+
+input,textarea{
+width:100%;
+padding:13px;
+margin:8px 0 16px;
+border-radius:9px;
+background:#071329;
+border:1px solid #294c75;
+color:white;
+outline:none;
+font-family:Arial,sans-serif;
+}
+
+input:focus,textarea:focus{
+border-color:var(--cyan);
+box-shadow:0 0 12px rgba(0,200,255,.2);
+}
+
+label{
+font-size:12px;
+color:#a9c4e6;
+}
+
+textarea{min-height:100px;resize:vertical}
+
+.message{
+padding:13px 16px;
+background:#103c32;
+border:1px solid #14775b;
+border-radius:9px;
+margin-bottom:15px;
+font-size:13px;
+color:#9bffda;
+}
+
+.empty{
+text-align:center;
+padding:25px;
+color:var(--muted);
+}
+
+.status{
+color:var(--green);
+font-weight:bold;
+}
+
+.modal{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.8);
+z-index:100;
+padding:20px;
+align-items:center;
+justify-content:center;
+overflow-y:auto;
+}
+
+.modal.show{display:flex}
+
+.modal-box{
+width:100%;
+max-width:480px;
+background:#0c1b33;
+border:1px solid #168cff;
+border-radius:18px;
+padding:25px;
+box-shadow:0 0 35px rgba(0,140,255,.3);
+margin:auto;
+}
+
+.modal-head{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+}
+
+.modal-head h2{font-size:19px;color:var(--cyan)}
+
+.close{
+background:#243a59;
+color:white;
+border:0;
+border-radius:7px;
+padding:8px 12px;
+cursor:pointer;
+}
+
+.modal-actions{
+display:flex;
+gap:10px;
+align-items:center;
+}
+
+.modal-actions button{flex:1}
+
+.footer{
+text-align:center;
+padding:20px;
+color:#617b9e;
+font-size:10px;
+letter-spacing:2px;
+}
+
+@media(max-width:850px){
+.layout{display:block}
+.sidebar{
+width:100%;
+min-height:auto;
+display:flex;
+overflow-x:auto;
+padding:10px;
+border-right:0;
+border-bottom:1px solid var(--border);
+}
+.side-title{display:none}
+.sidebar a{
+white-space:nowrap;
+margin:0 4px;
+padding:12px;
+}
+.content{padding:18px}
+}
+
+@media(max-width:600px){
+header{height:65px;padding:0 14px}
+.logo{font-size:16px}
+.admin-label{display:none}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{padding:16px}
+.stat strong{font-size:23px}
+.stat-icon{font-size:19px}
+.welcome h1{font-size:23px}
+.quick-actions{grid-template-columns:1fr}
+.content{padding:13px}
+.panel{padding:14px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">VIRAL <span>REACH</span></div>
+    <div class="header-right">
+        <span class="admin-label">ADMINISTRATOR PANEL</span>
+        <a class="logout" href="{{ url_for('admin_logout') }}">LOGOUT ↗</a>
+    </div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="side-title">MAIN MENU</div>
+    <a class="active" href="#overview">◈ Overview</a>
+    <a href="#users">♙ Users</a>
+    <a href="#deposits">＋ Deposits</a>
+    <a href="#withdrawals">↗ Withdrawals</a>
+    <a href="#tasks">▣ Tasks</a>
+    <a href="#sponsored">✦ Sponsored</a>
+</aside>
+
+<main class="content">
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="message">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+
+<section id="overview">
+
+<div class="welcome">
+    <div>
+        <h1>Admin Dashboard 👋</h1>
+        <p>Welcome back, {{ session.admin_email }}. Manage your platform here.</p>
+    </div>
+    <div class="online">● SYSTEM ONLINE</div>
+</div>
+
+<div class="stats">
+
+    <div class="stat">
+        <div class="stat-icon">👥</div>
+        <small>Total Users</small>
+        <strong>{{ total_users }}</strong>
+    </div>
+
+    <div class="stat">
+        <div class="stat-icon">✓</div>
+        <small>Active Users</small>
+        <strong>{{ active_users }}</strong>
+    </div>
+
+    <div class="stat">
+        <div class="stat-icon">💳</div>
+        <small>Pending Deposits</small>
+        <strong>{{ pending_deposits }}</strong>
+    </div>
+
+    <div class="stat">
+        <div class="stat-icon">🏦</div>
+        <small>Pending Withdrawals</small>
+        <strong>{{ pending_withdrawals }}</strong>
+    </div>
+
+    <div class="stat">
+        <div class="stat-icon">📋</div>
+        <small>Active Tasks</small>
+        <strong>{{ active_tasks }}</strong>
+    </div>
+
+    <div class="stat">
+        <div class="stat-icon">⭐</div>
+        <small>Sponsored Tasks</small>
+        <strong>{{ active_sponsored }}</strong>
+    </div>
+
+</div>
+</section>
+
+<h2 class="section-title">Quick <span>Actions</span></h2>
+
+<div class="quick-actions">
+
+    <div class="action-card">
+        <div class="action-icon">📋</div>
+        <h3>Create Regular Task</h3>
+        <p>Create a new earning task for members of VIRAL REACH.</p>
+        <button class="btn" onclick="openModal('taskModal')">＋ CREATE TASK</button>
+    </div>
+
+    <div class="action-card">
+        <div class="action-icon">⭐</div>
+        <h3>Create Sponsored Task</h3>
+        <p>Launch a sponsored campaign for your platform members.</p>
+        <button class="btn" onclick="openModal('sponsorModal')">✦ SPONSOR TASK</button>
+    </div>
+
+</div>
+
+<section class="panel" id="users">
+    <div class="panel-heading">
+        <h2>♙ <span>User</span> Management</h2>
+    </div>
+
+    <div class="table-wrap">
+    <table>
+        <tr>
+            <th>ID</th><th>Name</th><th>Username</th>
+            <th>Email</th><th>Status</th><th>Action</th>
+        </tr>
+
+        {% for u in users %}
+        <tr>
+            <td>{{ u[0] }}</td>
+            <td>{{ u[1] }}</td>
+            <td>{{ u[2] }}</td>
+            <td>{{ u[3] }}</td>
+            <td>{{ 'Active' if u[4] else 'Inactive' }}</td>
+            <td>
+                <form class="inline" method="POST"
+                action="{{ url_for('admin_toggle_user', user_id=u[0]) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn-small {{ 'btn-red' if u[4] else 'btn-green' }}">
+                        {{ 'Deactivate' if u[4] else 'Activate' }}
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty">No registered users yet.</td></tr>
+        {% endfor %}
+    </table>
+    </div>
+</section>
+
+<section class="panel" id="deposits">
+    <div class="panel-heading">
+        <h2>＋ <span>Deposit</span> Requests</h2>
+    </div>
+
+    <div class="table-wrap">
+    <table>
+        <tr>
+            <th>ID</th><th>User</th><th>Amount</th>
+            <th>Reference</th><th>Status</th><th>Action</th>
+        </tr>
+
+        {% for d in deposits %}
+        <tr>
+            <td>{{ d[0] }}</td>
+            <td>{{ d[1] }}</td>
+            <td>₦{{ '{:,.2f}'.format(d[2]/100) }}</td>
+            <td>{{ d[3] or '-' }}</td>
+            <td>{{ d[4] }}</td>
+            <td>
+            {% if d[4]=='pending' %}
+                <form class="inline" method="POST"
+                action="{{ url_for('admin_review_deposit', deposit_id=d[0]) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn-green btn-small" name="decision" value="approved">Approve</button>
+                    <button class="btn btn-red btn-small" name="decision" value="rejected">Reject</button>
+                </form>
+            {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty">No deposit requests yet.</td></tr>
+        {% endfor %}
+    </table>
+    </div>
+</section>
+
+<section class="panel" id="withdrawals">
+    <div class="panel-heading">
+        <h2>↗ <span>Withdrawal</span> Requests</h2>
+    </div>
+
+    <div class="table-wrap">
+    <table>
+        <tr>
+            <th>ID</th><th>User</th><th>Amount</th>
+            <th>Account Name</th><th>Bank</th><th>Account Number</th>
+            <th>Status</th><th>Action</th>
+        </tr>
+
+        {% for w in withdrawals %}
+        <tr>
+            <td>{{ w[0] }}</td>
+            <td>{{ w[1] }}</td>
+            <td>₦{{ '{:,.2f}'.format(w[2]/100) }}</td>
+            <td>{{ w[3] }}</td>
+            <td>{{ w[4] }}</td>
+            <td>{{ w[5] }}</td>
+            <td>{{ w[6] }}</td>
+            <td>
+            {% if w[6]=='pending' %}
+                <form class="inline" method="POST"
+                action="{{ url_for('admin_review_withdrawal', withdrawal_id=w[0]) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn-green btn-small" name="decision" value="approved">Approve</button>
+                    <button class="btn btn-red btn-small" name="decision" value="rejected">Reject</button>
+                </form>
+            {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">No withdrawal requests yet.</td></tr>
+        {% endfor %}
+    </table>
+    </div>
+</section>
+
+<section class="panel" id="tasks">
+    <div class="panel-heading">
+        <h2>▣ <span>Regular</span> Tasks</h2>
+        <button class="btn" onclick="openModal('taskModal')">＋ CREATE TASK</button>
+    </div>
+
+    <div class="table-wrap">
+    <table>
+        <tr><th>ID</th><th>Title</th><th>Reward</th><th>Status</th><th>Actions</th></tr>
+
+        {% for t in tasks %}
+        <tr>
+            <td>{{ t[0] }}</td>
+            <td>{{ t[1] }}</td>
+            <td>₦{{ '{:,.2f}'.format(t[3]/100) }}</td>
+            <td>{{ t[4] }}</td>
+            <td>
+                <form class="inline" method="POST"
+                action="{{ url_for('admin_change_item_status', kind='tasks', item_id=t[0]) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn-small" type="submit">
+                        {{ 'Deactivate' if t[4]=='active' else 'Activate' }}
+                    </button>
+                </form>
+
+                <form class="inline" method="POST"
+                action="{{ url_for('admin_delete_item', kind='tasks', item_id=t[0]) }}"
+                onsubmit="return confirm('Delete this task?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn-red btn-small">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty">No regular tasks created yet.</td></tr>
+        {% endfor %}
+    </table>
+    </div>
+</section>
+
+<section class="panel" id="sponsored">
+    <div class="panel-heading">
+        <h2>✦ <span>Sponsored</span> Campaigns</h2>
+        <button class="btn" onclick="openModal('sponsorModal')">✦ SPONSOR TASK</button>
+    </div>
+
+    <div class="table-wrap">
+    <table>
+        <tr>
+            <th>ID</th><th>Title</th><th>Sponsor</th>
+            <th>Reward</th><th>Status</th><th>Actions</th>
+        </tr>
+
+        {% for t in sponsored %}
+        <tr>
+            <td>{{ t[0] }}</td>
+            <td>{{ t[1] }}</td>
+            <td>{{ t[4] or '-' }}</td>
+            <td>₦{{ '{:,.2f}'.format(t[3]/100) }}</td>
+            <td>{{ t[5] }}</td>
+            <td>
+                <form class="inline" method="POST"
+                action="{{ url_for('admin_change_item_status', kind='sponsored', item_id=t[0]) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn-small" type="submit">
+                        {{ 'Deactivate' if t[5]=='active' else 'Activate' }}
+                    </button>
+                </form>
+
+                <form class="inline" method="POST"
+                action="{{ url_for('admin_delete_item', kind='sponsored', item_id=t[0]) }}"
+                onsubmit="return confirm('Delete this campaign?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn-red btn-small">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty">No sponsored campaigns created yet.</td></tr>
+        {% endfor %}
+    </table>
+    </div>
+</section>
+
+<div class="footer">VIRAL REACH © 2026 — ADMIN CONTROL CENTER</div>
+
+</main>
+</div>
+
+<!-- CREATE TASK MODAL -->
+<div class="modal" id="taskModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h2>＋ Create Regular Task</h2>
+            <button class="close" onclick="closeModal('taskModal')">✕</button>
+        </div>
+
+        <form method="POST" action="{{ url_for('admin_create_task') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <label>Task Title</label>
+            <input name="title" placeholder="Enter task title" required>
+
+            <label>Task Link</label>
+            <input type="url" name="task_link" placeholder="https://example.com/task" required>
+
+            <label>Task Description</label>
+            <textarea name="description" placeholder="Describe what members need to do"></textarea>
+
+            <label>Reward Points</label>
+            <input type="number" name="reward_points" min="1" step="1" placeholder="Example: 100" required>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-red" onclick="closeModal('taskModal')">CANCEL</button>
+                <button type="submit" class="btn">CREATE TASK</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- SPONSORED TASK MODAL -->
+<div class="modal" id="sponsorModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h2>✦ Create Sponsored Task</h2>
+            <button class="close" onclick="closeModal('sponsorModal')">✕</button>
+        </div>
+
+        <form method="POST" action="{{ url_for('admin_create_sponsored') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <label>Campaign Title</label>
+            <input name="title" placeholder="Enter campaign title" required>
+
+            <label>Sponsor Name</label>
+            <input name="sponsor_name" placeholder="Enter sponsor name">
+
+            <label>Campaign Description</label>
+            <textarea name="description" placeholder="Describe the sponsored task"></textarea>
+
+            <label>Reward in Naira (₦)</label>
+            <input type="number" name="reward" min="0.01" step="0.01" placeholder="Example: 200" required>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-red" onclick="closeModal('sponsorModal')">CANCEL</button>
+                <button type="submit" class="btn">CREATE CAMPAIGN</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openModal(id){
+    document.getElementById(id).classList.add('show');
+}
+
+function closeModal(id){
+    document.getElementById(id).classList.remove('show');
+}
+
+document.querySelectorAll('.modal').forEach(function(modal){
+    modal.addEventListener('click',function(event){
+        if(event.target===modal){
+            modal.classList.remove('show');
+        }
+    });
+});
+
+document.addEventListener('keydown',function(event){
+    if(event.key==='Escape'){
+        document.querySelectorAll('.modal').forEach(function(modal){
+            modal.classList.remove('show');
+        });
+    }
+});
+</script>
+
+</body>
+</html>

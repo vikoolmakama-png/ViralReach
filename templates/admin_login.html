@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login | VIRAL REACH</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    color: white;
+    background: #030817;
+}
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: .5;
+    animation: float 7s infinite alternate ease-in-out;
+}
+
+body::before {
+    background: #006eff;
+    top: -100px;
+    left: -100px;
+}
+
+body::after {
+    background: #00d9ff;
+    bottom: -120px;
+    right: -100px;
+    animation-delay: 2s;
+}
+
+@keyframes float {
+    from { transform: translate(0, 0); }
+    to { transform: translate(80px, 60px); }
+}
+
+.login-wrapper {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 420px;
+}
+
+.login-card {
+    position: relative;
+    padding: 38px 28px;
+    background: rgba(10, 23, 48, .88);
+    border: 1px solid rgba(0, 174, 255, .65);
+    border-radius: 24px;
+    box-shadow:
+        0 0 15px rgba(0, 119, 255, .5),
+        0 0 40px rgba(0, 119, 255, .2),
+        inset 0 0 25px rgba(0, 119, 255, .06);
+    backdrop-filter: blur(20px);
+}
+
+.logo {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    font-size: 42px;
+    font-weight: 900;
+    color: white;
+    background: linear-gradient(135deg, #0875ff, #00d9ff);
+    box-shadow: 0 0 15px #008cff, 0 0 35px rgba(0, 174, 255, .6);
+}
+
+.brand {
+    text-align: center;
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-shadow: 0 0 12px #168cff;
+}
+
+.badge {
+    width: fit-content;
+    margin: 14px auto 22px;
+    padding: 8px 17px;
+    border: 1px solid #00c8ff;
+    border-radius: 30px;
+    color: #00d9ff;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    box-shadow: 0 0 12px rgba(0, 200, 255, .3);
+}
+
+h1 {
+    text-align: center;
+    font-size: 27px;
+    margin-bottom: 9px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #9db5d8;
+    font-size: 13px;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    margin-bottom: 19px;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    color: #a8c9ed;
+    margin-bottom: 9px;
+    letter-spacing: 1px;
+}
+
+.input-box {
+    position: relative;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border-radius: 11px;
+    border: 1px solid #294d79;
+    background: #071329;
+    color: white;
+    outline: none;
+    font-size: 14px;
+    transition: .3s;
+}
+
+input:focus {
+    border-color: #00c8ff;
+    box-shadow: 0 0 12px rgba(0, 200, 255, .4);
+}
+
+input::placeholder {
+    color: #617997;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #00c8ff;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 11px;
+    color: white;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    cursor: pointer;
+    background: linear-gradient(100deg, #086bff, #00c8ff);
+    box-shadow: 0 0 15px rgba(0, 140, 255, .65);
+    transition: .3s;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 25px #008cff, 0 0 45px rgba(0, 200, 255, .4);
+}
+
+.error {
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 9px;
+    background: rgba(255, 50, 70, .12);
+    border: 1px solid #ff465e;
+    color: #ff8493;
+    font-size: 13px;
+    text-align: center;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 24px;
+    color: #00c8ff;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #637d9f;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+@media(max-width: 450px) {
+    .login-card {
+        padding: 30px 21px;
+    }
+    .brand {
+        font-size: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-wrapper">
+<div class="login-card">
+
+    <div class="logo">V</div>
+
+    <div class="brand">VIRAL REACH</div>
+
+    <div class="badge">✦ ADMINISTRATOR ACCESS ✦</div>
+
+    <h1>Welcome Back</h1>
+    <p class="subtitle">Sign in to manage your platform.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="error">{{ message }}</div>
+    {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <div class="form-group">
+            <label>ADMIN EMAIL</label>
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter administrator email"
+                required
+                autocomplete="username">
+        </div>
+
+        <div class="form-group">
+            <label>ADMIN PASSWORD</label>
+            <div class="input-box">
+                <input
+                    type="password"
+                    name="password"
+                    id="adminPassword"
+                    placeholder="Enter your password"
+                    required
+                    autocomplete="current-password">
+                <span class="password-toggle"
+                      onclick="togglePassword()">SHOW</span>
+            </div>
+        </div>
+
+        <button type="submit">⚡ ACCESS ADMIN PANEL</button>
+
+    </form>
+
+    <a href="/" class="back-link">← Back to Viral Reach</a>
+
+    <div class="footer">
+        VIRAL REACH © 2026<br><br>
+        SECURE ADMINISTRATOR PORTAL
+    </div>
+
+</div>
+</div>
+
+<script>
+function togglePassword() {
+    const input = document.getElementById("adminPassword");
+    const toggle = document.querySelector(".password-toggle");
+
+    if (input.type === "password") {
+        input.type = "text";
+        toggle.textContent = "HIDE";
+    } else {
+        input.type = "password";
+        toggle.textContent = "SHOW";
+    }
+}
+</script>
+
+</body>
+</html>

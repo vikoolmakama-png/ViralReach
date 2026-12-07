@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Available Tasks | Viral Reach</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    min-height:100vh;
+    padding:18px 12px;
+    background:
+      radial-gradient(circle at top left,#124c91 0%,transparent 38%),
+      linear-gradient(145deg,#020b1b,#061a38,#031126);
+    color:#fff;
+    font-family:Arial,sans-serif;
+}
+
+.task-wrap{
+    width:100%;
+    max-width:650px;
+    margin:auto;
+}
+
+.header{
+    text-align:center;
+    padding:28px 15px;
+    border-radius:24px;
+    background:linear-gradient(135deg,#0755a7,#087ed1,#06336d);
+    box-shadow:0 12px 35px #007bff35;
+    border:1px solid #36aaff55;
+    margin-bottom:24px;
+}
+
+.logo{
+    font-size:25px;
+    font-weight:1000;
+    letter-spacing:2px;
+    color:#fff;
+}
+
+.logo span{color:#66eaff}
+
+.header h1{
+    margin:17px 0 7px;
+    font-size:27px;
+    font-weight:900;
+}
+
+.header p{
+    color:#d5eaff;
+    font-size:14px;
+    margin:0;
+}
+
+.task-card{
+    position:relative;
+    overflow:hidden;
+    margin:17px 0;
+    padding:21px;
+    border-radius:20px;
+    background:linear-gradient(145deg,#102d53,#091b35);
+    border:1px solid #2376bb;
+    box-shadow:0 9px 25px #0005;
+}
+
+.task-card:before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:3px;
+    background:linear-gradient(90deg,#00d9ff,#167cff,#00d9ff);
+}
+
+.task-number{
+    display:inline-block;
+    padding:6px 11px;
+    border-radius:20px;
+    background:#0878c933;
+    color:#70dfff;
+    font-size:11px;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+.task-card h3{
+    color:#fff;
+    font-size:20px;
+    margin:5px 0 12px;
+}
+
+.task-description{
+    color:#b9d2ed;
+    font-size:14px;
+    line-height:1.7;
+    white-space:pre-wrap;
+}
+
+.reward-box{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:13px;
+    margin:16px 0;
+    border-radius:12px;
+    background:#0878c922;
+    border:1px solid #168bd755;
+}
+
+.reward-label{
+    color:#b5d6f5;
+    font-size:13px;
+}
+
+.reward{
+    color:#43e6bd;
+    font-weight:900;
+    font-size:17px;
+}
+
+.task-button{
+    display:block;
+    width:100%;
+    padding:15px;
+    margin-top:12px;
+    border:0;
+    border-radius:12px;
+    background:linear-gradient(100deg,#0875df,#00a9ef);
+    color:white;
+    font-size:14px;
+    font-weight:900;
+    text-align:center;
+    text-decoration:none;
+    cursor:pointer;
+    box-shadow:0 5px 16px #008cff40;
+    transition:.2s;
+}
+
+.task-button:active{
+    transform:scale(.98);
+}
+
+.task-button.open{
+    background:linear-gradient(100deg,#0755a7,#087ed1);
+}
+
+.task-input{
+    width:100%;
+    padding:15px;
+    margin-top:9px;
+    border:1px solid #2879b8;
+    border-radius:11px;
+    background:#04152c;
+    color:white;
+    font-size:15px;
+    outline:none;
+}
+
+.task-input:focus{
+    border-color:#00caff;
+    box-shadow:0 0 0 3px #00aaff22;
+}
+
+label{
+    display:block;
+    margin-top:18px;
+    color:#c5dcf5;
+    font-size:13px;
+    font-weight:bold;
+}
+
+.status{
+    padding:13px;
+    margin-top:14px;
+    border-radius:11px;
+    text-align:center;
+    font-size:13px;
+    font-weight:900;
+}
+
+.approved{
+    background:#00c98a20;
+    border:1px solid #20dba0;
+    color:#53efb9;
+}
+
+.pending{
+    background:#ffc24718;
+    border:1px solid #d9a83d;
+    color:#ffd77a;
+}
+
+.rejected{
+    color:#ffaaaa;
+    font-size:13px;
+    margin-top:12px;
+}
+
+.task-message{
+    padding:13px;
+    margin:12px 0;
+    border-radius:11px;
+    background:#0878c933;
+    border:1px solid #278bd6;
+    color:#d8efff;
+    text-align:center;
+    font-size:13px;
+}
+
+.empty{
+    text-align:center;
+    padding:35px 15px;
+    color:#b9d2ed;
+    background:#102d53;
+    border-radius:18px;
+    border:1px dashed #2879b8;
+}
+
+.back-button{
+    display:block;
+    margin:25px 0 10px;
+    padding:15px;
+    border-radius:12px;
+    background:#102e50;
+    border:1px solid #2879b8;
+    color:#fff;
+    text-align:center;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+.footer{
+    text-align:center;
+    color:#7395b8;
+    font-size:11px;
+    margin:20px 0;
+}
+
+@media(max-width:400px){
+    .header h1{font-size:23px}
+    .task-card{padding:17px}
+}
+</style>
+</head>
+
+<body>
+<div class="task-wrap">
+
+<div class="header">
+    <div class="logo">VIRAL <span>REACH</span></div>
+    <h1>AVAILABLE TASKS</h1>
+    <p>Complete tasks and earn reward points.</p>
+</div>
+
+{% with messages = get_flashed_messages() %}
+{% for message in messages %}
+<div class="task-message">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+
+{% for t in tasks %}
+<div class="task-card">
+
+    <span class="task-number">TASK #{{ loop.index }}</span>
+
+    <h3>{{ t[1] }}</h3>
+
+    <p class="task-description">{{ t[2] }}</p>
+
+    <div class="reward-box">
+        <span class="reward-label">YOUR TASK REWARD</span>
+        <span class="reward">{{ t[4] }} POINTS</span>
+    </div>
+
+    {% if t[5] == 'approved' %}
+
+        <div class="status approved">✓ TASK APPROVED</div>
+
+    {% elif t[5] == 'pending' %}
+
+        <div class="status pending">◷ AWAITING ADMIN APPROVAL</div>
+
+    {% else %}
+
+        {% if t[3] %}
+        <a class="task-button open"
+           href="{{ t[3] }}"
+           target="_blank"
+           rel="noopener noreferrer">
+           ↗ OPEN TASK
+        </a>
+        {% endif %}
+
+        <form method="POST"
+              action="{{ url_for('submit_task', task_id=t[0]) }}">
+
+            <label>YOUR EXTERNAL WEBSITE USERNAME</label>
+
+            <input class="task-input"
+                   type="text"
+                   name="external_username"
+                   maxlength="120"
+                   required
+                   placeholder="Enter the username you used">
+
+            <button class="task-button" type="submit">
+                SUBMIT TASK FOR APPROVAL
+            </button>
+
+        </form>
+
+        {% if t[5] == 'rejected' %}
+        <p class="rejected">Your previous submission was rejected. You can submit again.</p>
+        {% endif %}
+
+    {% endif %}
+
+</div>
+{% else %}
+<div class="empty">
+    <h3>No Tasks Available</h3>
+    <p>Please check back later for new earning opportunities.</p>
+</div>
+{% endfor %}
+
+<a href="{{ url_for('dashboard') }}" class="back-button">
+    ← BACK TO DASHBOARD
+</a>
+
+<div class="footer">© VIRAL REACH — COMPLETE TASKS. EARN REWARDS.</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,717 @@
+from flask import Flask, render_template, request, redirect, url_for, flash, session, abort, jsonify
+from werkzeug.security import generate_password_hash, check_password_hash
+import psycopg2
+import os
+import secrets
+import getpass
+from functools import wraps
+from decimal import Decimal, InvalidOperation
+
+app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "viralreach-change-this-secret")
+
+def get_db():
+    return psycopg2.connect(
+        dbname=os.environ.get("PGDATABASE", "viralreach"),
+        user=os.environ.get("PGUSER", getpass.getuser()),
+        host=os.environ.get("PGHOST", "127.0.0.1"),
+        password=os.environ.get("PGPASSWORD", "")
+    )
+
+def init_db():
+    conn = get_db()
+    cur = conn.cursor()
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id SERIAL PRIMARY KEY,
+            fullname VARCHAR(120) NOT NULL,
+            username VARCHAR(50) UNIQUE NOT NULL,
+            email VARCHAR(150) UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            coins BIGINT DEFAULT 0,
+            membership VARCHAR(30) DEFAULT 'Starter',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    cur.execute("""
+        ALTER TABLE users
+        ADD COLUMN IF NOT EXISTS referral_code VARCHAR(20) UNIQUE
+    """)
+
+    cur.execute("""
+        ALTER TABLE users
+        ADD COLUMN IF NOT EXISTS referred_by INTEGER REFERENCES users(id)
+    """)
+
+    cur.execute("SELECT id FROM users WHERE referral_code IS NULL")
+    for row in cur.fetchall():
+        code = secrets.token_hex(4).upper()
+        cur.execute(
+            "UPDATE users SET referral_code=%s WHERE id=%s",
+            (code, row[0])
+        )
+
+    cur.execute("""
+        ALTER TABLE users
+        ADD COLUMN IF NOT EXISTS task_balance BIGINT DEFAULT 0
+    """)
+
+    cur.execute("""
+        ALTER TABLE users
+        ADD COLUMN IF NOT EXISTS referral_balance BIGINT DEFAULT 0
+    """)
+
+    cur.execute("""
+        ALTER TABLE users
+        ADD COLUMN IF NOT EXISTS wallet_balance_kobo BIGINT DEFAULT 0
+    """)
+
+    cur.execute("""
+        ALTER TABLE users
+        ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE
+    """)
+    cur.execute("""
+        ALTER TABLE users
+        ADD COLUMN IF NOT EXISTS last_tap_at TIMESTAMP
+    """)
+
+    conn.commit()
+    cur.close()
+    conn.close()
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        fullname = request.form.get("fullname", "").strip()
+        username = request.form.get("username", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        entered_referral = request.form.get("referral_code", "").strip().upper()
+
+        if not all([fullname, username, email, password]):
+            flash("Please complete all fields.", "error")
+            return redirect(url_for("register"))
+
+        if len(password) < 8:
+            flash("Password must contain at least 8 characters.", "error")
+            return redirect(url_for("register"))
+
+        conn = get_db()
+        cur = conn.cursor()
+
+        try:
+            referred_by = None
+
+            if entered_referral:
+                cur.execute(
+                    "SELECT id FROM users WHERE referral_code=%s",
+                    (entered_referral,)
+                )
+                referrer = cur.fetchone()
+
+                if not referrer:
+                    flash("Invalid referral code. Please check and try again.", "error")
+                    return redirect(url_for("register"))
+
+                referred_by = referrer[0]
+
+            while True:
+                new_code = secrets.token_hex(4).upper()
+                cur.execute(
+                    "SELECT 1 FROM users WHERE referral_code=%s",
+                    (new_code,)
+                )
+                if not cur.fetchone():
+                    break
+
+            cur.execute("""
+                INSERT INTO users
+                (fullname, username, email, password, referral_code, referred_by)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """, (
+                fullname,
+                username,
+                email,
+                generate_password_hash(password),
+                new_code,
+                referred_by
+            ))
+            conn.commit()
+            flash("Account created successfully. Please login.", "success")
+            return redirect(url_for("login"))
+
+        except psycopg2.IntegrityError:
+            conn.rollback()
+            flash("Username or email already exists.", "error")
+
+        finally:
+            cur.close()
+            conn.close()
+
+    return render_template("register.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        conn = get_db()
+        cur = conn.cursor()
+
+        cur.execute(
+            "SELECT id, fullname, password, COALESCE(is_active, TRUE) FROM users WHERE email=%s",
+            (email,)
+        )
+        user = cur.fetchone()
+
+        cur.close()
+        conn.close()
+
+        if user and check_password_hash(user[2], password) and not user[3]:
+            flash("Your account is currently inactive. Contact support.", "error")
+        elif user and check_password_hash(user[2], password):
+            session.clear()
+            session["user_id"] = user[0]
+            session["fullname"] = user[1]
+            return redirect(url_for("dashboard"))
+
+        flash("Invalid email or password.", "error")
+
+    return render_template("login.html")
+
+@app.route("/dashboard")
+def dashboard():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT fullname, username, email, coins, membership,
+               referral_code, task_balance, referral_balance
+        FROM users WHERE id=%s
+    """, (session["user_id"],))
+
+    user = cur.fetchone()
+
+    cur.execute("""
+        SELECT u.username, u.created_at
+        FROM users u
+        WHERE u.referred_by=%s
+        ORDER BY u.created_at DESC
+        LIMIT 10
+    """, (session["user_id"],))
+
+    referrals = cur.fetchall()
+
+    cur.close()
+    conn.close()
+
+    if not user:
+        session.clear()
+        return redirect(url_for("login"))
+
+    return render_template(
+        "dashboard.html",
+        user=user,
+        referrals=referrals
+    )
+
+
+@app.route("/feature/<feature>")
+def feature_page(feature):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    allowed = {
+        "tasks": "Available Tasks",
+        "sponsored": "Sponsored Tasks",
+          "marketplace": "Marketplace",
+        "deposit": "Deposit",
+        "withdrawal": "Withdrawal",
+        "referrals": "Refer & Earn",
+        "referral-history": "Tap and Earn",
+        "task-history": "Task History",
+        "transactions": "Transaction History",
+        "upgrade": "Upgrade Membership"
+    }
+
+    title = allowed.get(feature)
+
+    if not title:
+        return redirect(url_for("dashboard"))
+
+
+    points = 0
+    csrf = ""
+    if feature == "referral-history":
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute("SELECT COALESCE(coins,0) FROM users WHERE id=%s",
+                    (session["user_id"],))
+        row = cur.fetchone()
+        points = row[0] if row else 0
+        cur.close()
+        conn.close()
+        session.setdefault("tap_csrf", secrets.token_urlsafe(32))
+        csrf = session["tap_csrf"]
+
+    return render_template(
+        "feature.html", title=title, tap_points=points,
+        tap_csrf=csrf, is_tap_earn=(feature == "referral-history")
+    )
+
+
+@app.route("/tap-earn/tap", methods=["POST"])
+def tap_earn():
+    if "user_id" not in session:
+        return jsonify({"success": False, "message": "Please log in again."}), 401
+
+    if not secrets.compare_digest(
+        request.form.get("csrf_token", ""),
+        session.get("tap_csrf", "")
+    ):
+        return jsonify({"success": False, "message": "Security check failed."}), 400
+
+    conn = get_db()
+    cur = conn.cursor()
+    try:
+        cur.execute("""
+            UPDATE users
+            SET coins = COALESCE(coins,0) + 10, last_tap_at = NOW()
+            WHERE id=%s
+            RETURNING coins
+        """, (session["user_id"],))
+        row = cur.fetchone()
+
+        if row:
+            conn.commit()
+            return jsonify({"success": True, "points": row[0]})
+
+        conn.rollback()
+        cur.execute("SELECT COALESCE(coins,0) FROM users WHERE id=%s",
+                    (session["user_id"],))
+        row = cur.fetchone()
+        return jsonify({
+            "success": False,
+            "message": "Please wait one second before tapping again.",
+            "points": row[0] if row else 0
+        }), 429
+    except Exception:
+        conn.rollback()
+        app.logger.exception("Tap and Earn failed")
+        return jsonify({"success": False, "message": "Tap failed. Try again."}), 500
+    finally:
+        cur.close()
+        conn.close()
+
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("home"))
+
+
+
+# ================= ADMIN SYSTEM =================
+
+def admin_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if "admin_id" not in session:
+            return redirect(url_for("admin_login"))
+        return fn(*args, **kwargs)
+    return wrapper
+
+
+def admin_csrf():
+    if "admin_csrf" not in session:
+        session["admin_csrf"] = secrets.token_urlsafe(32)
+    return session["admin_csrf"]
+
+
+def verify_admin_csrf():
+    if not secrets.compare_digest(
+        request.form.get("csrf_token", ""),
+        session.get("admin_csrf", "")
+    ):
+        abort(400)
+
+
+def naira_to_kobo(value):
+    amount = Decimal(value)
+    if not amount.is_finite() or amount <= 0:
+        raise ValueError()
+    return int(amount * 100)
+
+
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    if "admin_id" in session:
+        return redirect(url_for("admin_dashboard"))
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT id, email, password FROM admin_users WHERE email=%s",
+            (email,)
+        )
+        admin = cur.fetchone()
+        cur.close()
+        conn.close()
+
+        if admin and check_password_hash(admin[2], password):
+            session.clear()
+            session["admin_id"] = admin[0]
+            session["admin_email"] = admin[1]
+            session["admin_csrf"] = secrets.token_urlsafe(32)
+            return redirect(url_for("admin_dashboard"))
+
+        flash("Invalid administrator email or password.", "error")
+
+    return render_template("admin_login.html")
+
+
+@app.route("/admin/logout")
+def admin_logout():
+    session.clear()
+    return redirect(url_for("admin_login"))
+
+
+@app.route("/admin")
+@admin_required
+def admin_dashboard():
+    conn = get_db()
+    cur = conn.cursor()
+
+    cur.execute("""
+        SELECT COUNT(*),
+               COUNT(*) FILTER (WHERE is_active=TRUE)
+        FROM users
+    """)
+    total_users, active_users = cur.fetchone()
+
+    cur.execute("SELECT COUNT(*) FROM deposits WHERE status='pending'")
+    pending_deposits = cur.fetchone()[0]
+
+    cur.execute("SELECT COUNT(*) FROM withdrawals WHERE status='pending'")
+    pending_withdrawals = cur.fetchone()[0]
+
+    cur.execute("SELECT COUNT(*) FROM tasks WHERE status='active'")
+    active_tasks = cur.fetchone()[0]
+
+    cur.execute("SELECT COUNT(*) FROM sponsored_tasks WHERE status='active'")
+    active_sponsored = cur.fetchone()[0]
+
+    cur.execute("""
+        SELECT id, fullname, username, email, is_active, created_at
+        FROM users ORDER BY id DESC LIMIT 100
+    """)
+    users = cur.fetchall()
+
+    cur.execute("""
+        SELECT d.id, u.username, d.amount_kobo,
+               d.payment_reference, d.status, d.created_at
+        FROM deposits d JOIN users u ON u.id=d.user_id
+        ORDER BY d.id DESC LIMIT 50
+    """)
+    deposits = cur.fetchall()
+
+    cur.execute("""
+        SELECT w.id, u.username, w.amount_kobo,
+               w.account_name, w.bank_name, w.account_number,
+               w.status, w.created_at
+        FROM withdrawals w JOIN users u ON u.id=w.user_id
+        ORDER BY w.id DESC LIMIT 50
+    """)
+    withdrawals = cur.fetchall()
+
+    cur.execute("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS task_link TEXT")
+    cur.execute("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS reward_points BIGINT DEFAULT 0")
+
+    cur.execute("""
+        SELECT id, title, description, reward_points, status
+        FROM tasks ORDER BY id DESC LIMIT 100
+    """)
+    tasks = cur.fetchall()
+
+    cur.execute("""
+        SELECT id, title, description, reward_kobo,
+               sponsor_name, status
+        FROM sponsored_tasks ORDER BY id DESC LIMIT 100
+    """)
+    sponsored = cur.fetchall()
+
+    cur.close()
+    conn.close()
+
+    return render_template(
+        "admin_dashboard.html",
+        total_users=total_users,
+        active_users=active_users,
+        pending_deposits=pending_deposits,
+        pending_withdrawals=pending_withdrawals,
+        active_tasks=active_tasks,
+        active_sponsored=active_sponsored,
+        users=users,
+        deposits=deposits,
+        withdrawals=withdrawals,
+        tasks=tasks,
+        sponsored=sponsored,
+        csrf_token=admin_csrf()
+    )
+
+
+@app.route("/admin/users/<int:user_id>/toggle", methods=["POST"])
+@admin_required
+def admin_toggle_user(user_id):
+    verify_admin_csrf()
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("""
+        UPDATE users SET is_active = NOT is_active
+        WHERE id=%s RETURNING is_active
+    """, (user_id,))
+    result = cur.fetchone()
+    conn.commit()
+    cur.close()
+    conn.close()
+
+    flash("User status updated." if result else "User not found.", "success")
+    return redirect(url_for("admin_dashboard") + "#users")
+
+
+@app.route("/admin/deposits/<int:deposit_id>/review", methods=["POST"])
+@admin_required
+def admin_review_deposit(deposit_id):
+    verify_admin_csrf()
+    decision = request.form.get("decision")
+
+    if decision not in ("approved", "rejected"):
+        abort(400)
+
+    conn = get_db()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("""
+            UPDATE deposits
+            SET status=%s, reviewed_at=CURRENT_TIMESTAMP
+            WHERE id=%s AND status='pending'
+            RETURNING user_id, amount_kobo
+        """, (decision, deposit_id))
+
+        deposit = cur.fetchone()
+
+        if not deposit:
+            conn.rollback()
+            flash("Deposit not found or already reviewed.", "error")
+        else:
+            if decision == "approved":
+                cur.execute("""
+                    UPDATE users
+                    SET wallet_balance_kobo = wallet_balance_kobo + %s
+                    WHERE id=%s
+                """, (deposit[1], deposit[0]))
+
+            conn.commit()
+            flash("Deposit " + decision + ".", "success")
+
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
+    return redirect(url_for("admin_dashboard") + "#deposits")
+
+
+@app.route("/admin/withdrawals/<int:withdrawal_id>/review", methods=["POST"])
+@admin_required
+def admin_review_withdrawal(withdrawal_id):
+    verify_admin_csrf()
+    decision = request.form.get("decision")
+
+    if decision not in ("approved", "rejected"):
+        abort(400)
+
+    conn = get_db()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("""
+            SELECT user_id, amount_kobo FROM withdrawals
+            WHERE id=%s AND status='pending' FOR UPDATE
+        """, (withdrawal_id,))
+        withdrawal = cur.fetchone()
+
+        if not withdrawal:
+            conn.rollback()
+            flash("Withdrawal not found or already reviewed.", "error")
+        elif decision == "approved":
+            cur.execute("""
+                UPDATE users
+                SET wallet_balance_kobo = wallet_balance_kobo - %s
+                WHERE id=%s AND wallet_balance_kobo >= %s
+                RETURNING id
+            """, (withdrawal[1], withdrawal[0], withdrawal[1]))
+
+            if not cur.fetchone():
+                conn.rollback()
+                flash("Insufficient deposit wallet balance. Withdrawal not approved.", "error")
+            else:
+                cur.execute("""
+                    UPDATE withdrawals
+                    SET status='approved', reviewed_at=CURRENT_TIMESTAMP
+                    WHERE id=%s AND status='pending'
+                """, (withdrawal_id,))
+                conn.commit()
+                flash("Withdrawal approved. Remember to send the bank payment.", "success")
+        else:
+            cur.execute("""
+                UPDATE withdrawals
+                SET status='rejected', reviewed_at=CURRENT_TIMESTAMP
+                WHERE id=%s AND status='pending'
+            """, (withdrawal_id,))
+            conn.commit()
+            flash("Withdrawal rejected.", "success")
+
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
+    return redirect(url_for("admin_dashboard") + "#withdrawals")
+
+
+@app.route("/admin/tasks/create", methods=["POST"])
+@admin_required
+def admin_create_task():
+    verify_admin_csrf()
+    title = request.form.get("title", "").strip()
+    description = request.form.get("description", "").strip()
+    task_link = request.form.get("task_link", "").strip()
+
+    try:
+        reward_points = int(request.form.get("reward_points", "0"))
+        if not title or not task_link or reward_points <= 0:
+            raise ValueError()
+
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS task_link TEXT")
+        cur.execute("ALTER TABLE tasks ADD COLUMN IF NOT EXISTS reward_points BIGINT DEFAULT 0")
+        cur.execute("""
+            INSERT INTO tasks (title, description, reward_kobo, task_link, reward_points)
+            VALUES (%s, %s, 0, %s, %s)
+        """, (title, description, task_link, reward_points))
+        conn.commit()
+        cur.close()
+        conn.close()
+        flash("Task created successfully.", "success")
+    except (ValueError, InvalidOperation):
+        flash("Enter a valid title and positive reward.", "error")
+
+    return redirect(url_for("admin_dashboard") + "#tasks")
+
+
+@app.route("/admin/sponsored/create", methods=["POST"])
+@admin_required
+def admin_create_sponsored():
+    verify_admin_csrf()
+    title = request.form.get("title", "").strip()
+    description = request.form.get("description", "").strip()
+    sponsor = request.form.get("sponsor_name", "").strip()
+
+    try:
+        reward = naira_to_kobo(request.form.get("reward", "0"))
+        if not title:
+            raise ValueError()
+
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute("""
+            INSERT INTO sponsored_tasks
+            (title, description, reward_kobo, sponsor_name)
+            VALUES (%s, %s, %s, %s)
+        """, (title, description, reward, sponsor))
+        conn.commit()
+        cur.close()
+        conn.close()
+        flash("Sponsored task created successfully.", "success")
+    except (ValueError, InvalidOperation):
+        flash("Enter a valid title and positive reward.", "error")
+
+    return redirect(url_for("admin_dashboard") + "#sponsored")
+
+
+@app.route("/admin/<kind>/<int:item_id>/status", methods=["POST"])
+@admin_required
+def admin_change_item_status(kind, item_id):
+    verify_admin_csrf()
+
+    tables = {
+        "tasks": "tasks",
+        "sponsored": "sponsored_tasks"
+    }
+    table = tables.get(kind)
+    if not table:
+        abort(404)
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute(
+        f"UPDATE {table} SET status = CASE WHEN status='active' "
+        "THEN 'inactive' ELSE 'active' END WHERE id=%s",
+        (item_id,)
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+
+    flash("Item status updated.", "success")
+    return redirect(url_for("admin_dashboard") + "#" + kind)
+
+
+@app.route("/admin/<kind>/<int:item_id>/delete", methods=["POST"])
+@admin_required
+def admin_delete_item(kind, item_id):
+    verify_admin_csrf()
+
+    tables = {
+        "tasks": "tasks",
+        "sponsored": "sponsored_tasks"
+    }
+    table = tables.get(kind)
+    if not table:
+        abort(404)
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute(f"DELETE FROM {table} WHERE id=%s", (item_id,))
+    conn.commit()
+    cur.close()
+    conn.close()
+
+    flash("Item deleted.", "success")
+    return redirect(url_for("admin_dashboard") + "#" + kind)
+
+
+if __name__ == "__main__":
+    init_db()
+    app.run(host="0.0.0.0", port=5000, debug=True)

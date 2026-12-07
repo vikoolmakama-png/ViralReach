@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ title }} | Viral Reach</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-body">
+
+<div class="auth-container">
+    <div class="auth-box">
+        <div class="auth-symbol">V</div>
+        <div class="badge">VIRAL REACH MEMBER AREA</div>
+        <h1>{{ title }}</h1>
+        <p class="auth-subtitle">Welcome to your {{ title }} section.</p>
+        <div class="feature-card">
+            <h3>Coming Soon</h3>
+            <p>This section is being prepared. Its functionality will be connected to your Viral Reach account.</p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="primary-btn full-btn">
+            ← BACK TO DASHBOARD
+        </a>
+    </div>
+</div>
+
+</body>
+</html>

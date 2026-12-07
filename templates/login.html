@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | Viral Reach</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-body">
+
+<a href="/" class="auth-logo"><span>V</span> VIRAL REACH</a>
+
+<div class="auth-container">
+    <div class="auth-box">
+        <div class="auth-symbol">V</div>
+        <div class="badge">WELCOME BACK</div>
+        <h1>Member <em>Login</em></h1>
+        <p class="auth-subtitle">Continue your Viral Reach journey.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter your password" required>
+
+            <button type="submit" class="primary-btn full-btn">LOGIN TO ACCOUNT →</button>
+        </form>
+
+        <p class="auth-bottom">New to Viral Reach? <a href="{{ url_for('register') }}">Create Account</a></p>
+        <a href="/" class="back-link">← Back to homepage</a>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refer & Earn | Viral Reach</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#061326;color:white;font-family:Arial}
+.box{max-width:450px;margin:25px auto;background:#0b2340;padding:24px;border-radius:18px;border:1px solid #164d70}
+h1{text-align:center;color:#00eaff}
+.card{background:#102d49;padding:16px;border-radius:12px;margin:15px 0}
+.value{color:#20e6a0;font-size:23px;font-weight:bold;overflow-wrap:anywhere}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid #245477;background:#061a30;color:white;margin-top:10px}
+button,a{display:block;width:100%;padding:14px;margin-top:13px;text-align:center;border:0;border-radius:10px;background:#087eaa;color:white;font-weight:bold;text-decoration:none}
+p{color:#c6d8e8;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>👥 REFER & EARN</h1>
+
+<div class="card">
+<p>Your referral code</p>
+<div class="value">{{ referral_code }}</div>
+</div>
+
+<div class="card">
+<p>Your personal registration link</p>
+<input id="refLink" value="{{ referral_link }}" readonly>
+<button onclick="copyReferral()">COPY REGISTRATION LINK</button>
+<button onclick="shareReferral()">SHARE LINK</button>
+</div>
+
+<div class="card">
+<p>Total people you referred</p>
+<div class="value">{{ referral_count }}</div>
+<p>Your referral earnings: {{ "{:,}".format(referral_balance) }} coins</p>
+<p>Membership: {{ membership }}</p>
+</div>
+
+<p>Share your personal link. When someone registers through it, your referral code will automatically appear on their registration form.</p>
+
+<a href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+</div>
+
+<script>
+function copyReferral(){
+    const link=document.getElementById("refLink");
+    link.select();
+    link.setSelectionRange(0,99999);
+    navigator.clipboard.writeText(link.value)
+    .then(()=>alert("Referral link copied successfully!"))
+    .catch(()=>alert("Copy this link: "+link.value));
+}
+function shareReferral(){
+    const link=document.getElementById("refLink").value;
+    if(navigator.share){
+        navigator.share({
+            title:"Join Viral Reach",
+            text:"Register on Viral Reach using my referral link!",
+            url:link
+        });
+    }else{
+        copyReferral();
+    }
+}
+</script>
+</body>
+</html>

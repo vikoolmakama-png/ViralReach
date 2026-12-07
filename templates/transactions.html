@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transaction History</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050d20;color:#eef5ff;font-family:Arial,sans-serif;padding:20px}
+.wrap{max-width:850px;margin:auto}
+h2{color:#69baff;text-shadow:0 0 15px #168bff;margin-bottom:6px}
+.sub{color:#91a9c9;margin-bottom:22px;font-size:14px}
+.item{background:linear-gradient(135deg,#101f3d,#0a1630);border:1px solid #174b80;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 0 14px #087bff18}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.type{font-weight:bold;color:#8acaff}
+.amount{font-weight:bold;color:#fff;text-align:right}
+.desc{color:#c2d5ee;margin-top:9px;overflow-wrap:anywhere}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#8199bb;font-size:12px;margin-top:12px}
+.badge{padding:5px 9px;border-radius:20px;background:#183456;color:#b8dfff;font-size:11px;text-transform:capitalize}
+.empty{padding:30px;text-align:center;border:1px dashed #24517d;border-radius:14px;color:#9bb2d0}
+.back{display:inline-block;color:#7bc3ff;text-decoration:none;margin-bottom:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+<h2>Transaction History</h2>
+<div class="sub">Your actual deposits, withdrawals, task activity and membership payments.</div>
+
+{% if history %}
+  {% for item in history %}
+  <div class="item">
+    <div class="top">
+      <div class="type">{{ item.type }}</div>
+      <div class="amount">
+        {% if item.unit == "coins" %}
+          {% if item.amount > 0 %}+{{ "{:,}".format(item.amount) }} coins{% else %}Reward not recorded{% endif %}
+        {% else %}
+          ₦{{ "{:,.2f}".format(item.amount / 100) }}
+        {% endif %}
+      </div>
+    </div>
+    <div class="desc">{{ item.description }}</div>
+    <div class="meta">
+      <span>{{ item.date.strftime("%d %b %Y, %I:%M %p") if item.date else "Date unavailable" }}</span>
+      <span class="badge">{{ item.status }}</span>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty">You don't have any transactions yet.</div>
+{% endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketplace | Viral Reach</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#061326;color:#fff;font-family:Arial,sans-serif;padding:15px}
+.wrap{max-width:850px;margin:auto}
+.card{background:#10243b;border:1px solid #164d70;border-radius:16px;padding:18px;margin:15px 0}
+h1,h2{color:#00eaff}
+.back,.post-btn{display:inline-block;padding:13px 18px;border-radius:9px;font-weight:bold;text-decoration:none}
+.back{background:#164d70;color:white}
+.post-btn{background:#087bff;color:white;margin:12px 0;box-shadow:0 4px 12px #087bff55}
+.post-btn:hover{background:#005bd1}
+.listing{background:#10243b;border:1px solid #24506d;border-radius:15px;margin:15px 0;overflow:hidden}
+.listing img{width:100%;max-height:300px;object-fit:cover}
+.listing-content{padding:17px}
+.price{font-size:21px;color:#20e6a0;font-weight:bold}
+.muted{color:#abc2d4;font-size:13px}
+.notice{padding:12px;background:#173d50;border-radius:9px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="{{ url_for('dashboard') }}">← Dashboard</a>
+<h1>🛍️ Viral Reach Marketplace</h1>
+<p class="muted">Discover products and services advertised by all members.</p>
+
+<a class="post-btn" href="{{ url_for('marketplace_post_page') }}">＋ Post Listing</a>
+
+<h2>Latest Products & Services</h2>
+{% if listings %}
+{% for item in listings %}
+<div class="listing">
+{% if item[5] %}
+<img src="{{ url_for('static', filename='marketplace_uploads/' ~ item[5]) }}" alt="Product image">
+{% endif %}
+<div class="listing-content">
+<h2>{{ item[1] }}</h2>
+<div class="price">{{ item[3] }}</div>
+<p>{{ item[2] }}</p>
+<p><strong>Seller:</strong> {{ item[7] }} (@{{ item[6] }})</p>
+<p><strong>Contact seller:</strong> {{ item[4] }}</p>
+<p class="muted">{{ item[8].strftime('%d %b %Y') if item[8] else '' }}</p>
+{% if item[9] == user_id %}
+<span class="notice">Your listing</span>
+{% endif %}
+</div>
+</div>
+{% endfor %}
+{% else %}
+<div class="card">No listings yet. Be the first to advertise your product or service!</div>
+{% endif %}
+
+<a class="back" href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Member Dashboard | Viral Reach</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-body">
+
+<header class="dash-header">
+    <a href="/" class="logo"><span>V</span> VIRAL REACH</a>
+    <a href="{{ url_for('logout') }}" class="logout-btn">Logout ↗</a>
+</header>
+
+<main class="dashboard-container">
+
+    <section class="dash-welcome">
+        <div>
+            <span class="dash-label">MEMBER DASHBOARD</span>
+            <h1>Welcome, <em>{{ user[0] }}</em>!</h1>
+            <p>Your journey to participate, promote and grow starts here.</p>
+        </div>
+
+        <div class="membership-badge">
+            💎 {{ user[4] }} MEMBER
+        </div>
+    </section>
+
+    <section class="balance-section">
+
+        <div class="balance-card task-balance">
+            <div class="balance-top">
+                <span>💰</span>
+                <small>TASK BALANCE</small>
+            </div>
+            <h2>🪙 {{ "{:,.0f}".format(user[6] or 0) }} Coins</h2>
+            <p style="color:#65cfff;font-size:17px;font-weight:bold;text-shadow:0 0 10px #008cff;">
+                ₦{{ "{:,.2f}".format((user[6] or 0) / 10) }}
+            </p>
+            <p>Rewards from approved tasks</p>
+        </div>
+
+        <div class="balance-card referral-balance">
+            <div class="balance-top">
+                <span>🎁</span>
+                <small>REFERRAL BALANCE</small>
+            </div>
+            <h2>🪙 {{ "{:,.0f}".format(user[7] or 0) }} Coins</h2>
+            <p style="color:#65cfff;font-size:17px;font-weight:bold;text-shadow:0 0 10px #008cff;">
+                ₦{{ "{:,.2f}".format((user[7] or 0) / 10) }}
+            </p>
+            <p>Rewards from eligible referrals</p>
+        </div>
+
+    </section>
+
+    <section class="dash-section">
+        <div class="dash-section-title">
+            <div>
+                <span>EXPLORE YOUR ACCOUNT</span>
+                <h2>Main Activities</h2>
+            </div>
+            <div class="online-dot">● ONLINE</div>
+        </div>
+
+        <div class="dash-menu">
+
+            
+
+            
+
+            
+
+            
+
+            <a href="{{ url_for('feature_page', feature='referrals') }}" class="menu-card pink">
+                <div class="menu-icon">👥</div>
+                <h3>Refer & Earn</h3>
+                <p>Invite friends to join Viral Reach.</p>
+                
+            </a>
+
+            <a href="{{ url_for('feature_page', feature='referral-history') }}" class="menu-card cyan">
+                <div class="menu-icon">📜</div>
+                <h3>Tap and Earn</h3>
+                <p>See members who joined through you.</p>
+                
+            </a>
+
+            <a href="{{ url_for('feature_page', feature='task-history') }}" class="menu-card yellow">
+                <div class="menu-icon">📊</div>
+                <h3>Task History</h3>
+                <p>Track your completed activities.</p>
+                
+            </a>
+
+            <a href="{{ url_for('feature_page', feature='transactions') }}" class="menu-card red">
+                <div class="menu-icon">💼</div>
+                <h3>Transactions</h3>
+                <p>Review your account transactions.</p>
+                
+            </a>
+
+        </div>
+    </section>
+
+    
+
+    
+
+    <section class="upgrade-section">
+        <div class="upgrade-icon">💎</div>
+        <span>UNLOCK MORE OPPORTUNITIES</span>
+        <h2>Upgrade to <em>Premium</em></h2>
+        <p>Discover additional eligible earning opportunities and exclusive challenges.</p>
+        <a href="{{ url_for('feature_page', feature='upgrade') }}" class="upgrade-btn">
+            UPGRADE MY MEMBERSHIP →
+        </a>
+    </section>
+
+</main>
+
+<footer class="dash-footer">
+    <p>VIRAL REACH © 2026</p>
+    <small>Earn • Promote • Create • Grow</small>
+</footer>
+
+<script>
+function copyReferral() {
+    const code = {{ (user[5] or '')|tojson }};
+    if (!code) return;
+
+    navigator.clipboard.writeText(code).then(() => {
+        alert("Referral code copied: " + code);
+    }).catch(() => {
+        alert("Your referral code is: " + code);
+    });
+}
+</script>
+
+
+<nav class="mobile-bottom-nav">
+    <a href="{{ url_for('feature_page', feature='tasks') }}">
+        <span>📋</span><small>Tasks</small>
+    </a>
+    <a href="{{ url_for('feature_page', feature='sponsored') }}">
+        <span>📢</span><small>Sponsored</small>
+    </a>
+    <a href="{{ url_for('feature_page', feature='marketplace') }}" class="market-nav">
+        <span>🛍️</span><small>Marketplace</small>
+    </a>
+    <a href="{{ url_for('feature_page', feature='deposit') }}">
+        <span>💳</span><small>Deposit</small>
+    </a>
+    <a href="{{ url_for('feature_page', feature='withdrawal') }}">
+        <span>💸</span><small>Withdraw</small>
+    </a>
+</nav>
+
+</body>
+</html>

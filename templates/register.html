@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account | Viral Reach</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-body">
+
+<a href="/" class="auth-logo"><span>V</span> VIRAL REACH</a>
+
+<div class="auth-container">
+    <div class="auth-box">
+        <div class="auth-symbol">V</div>
+        <div class="badge">JOIN THE COMMUNITY</div>
+        <h1>Create Your <em>Account</em></h1>
+        <p class="auth-subtitle">Start your journey with Viral Reach today.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            <label>Full Name</label>
+            <input type="text" name="fullname" placeholder="Enter your full name" required>
+
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Choose a username" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="Enter your email" required>
+
+            
+            <label>Referral Code (Optional)</label>
+            <input type="text"
+                   name="referral_code"
+                   placeholder="Enter Your Referral Code"
+                   value="{{ request.args.get('ref', '') }}"
+                   style="text-transform:uppercase">
+
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Minimum 8 characters" minlength="8" required>
+
+            <button type="submit" class="primary-btn full-btn">CREATE MY ACCOUNT →</button>
+        </form>
+
+        <p class="auth-bottom">Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+        <a href="/" class="back-link">← Back to homepage</a>
+    </div>
+</div>
+
+</body>
+</html>

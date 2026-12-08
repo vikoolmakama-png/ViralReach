@@ -96,11 +96,14 @@ const nairaDisplay = document.getElementById("naira");
 
 let queuedTaps = 0;
 let processing = false;
+let tapTimer = null;
 
 button.addEventListener("click", () => {
     queuedTaps++;
-    message.textContent = "Taps queued: " + queuedTaps;
-    processTaps();
+    message.textContent = "Taps waiting: " + queuedTaps;
+
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(processTaps, 100);
 });
 
 async function processTaps() {
@@ -115,7 +118,9 @@ async function processTaps() {
 
             const response = await fetch("/tap-earn/tap", {
                 method: "POST",
-                headers: {"Content-Type": "application/x-www-form-urlencoded"},
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
                 body: new URLSearchParams({
                     csrf_token: {{ tap_csrf|tojson }},
                     count: count
@@ -131,11 +136,13 @@ async function processTaps() {
             }
 
             pointsDisplay.textContent = data.points;
-            nairaDisplay.textContent = "₦" + (data.points / 10).toFixed(2);
-            message.textContent = "+" + (data.taps * 50) + " POINTS ADDED!";
+            nairaDisplay.textContent =
+                "₦" + (data.points / 10).toFixed(2);
+
+            message.textContent =
+                "+" + (data.taps * 50) + " POINTS ADDED!";
         }
     } catch (error) {
-        queuedTaps = 0;
         message.textContent = "Connection problem. Please try again.";
     } finally {
         processing = false;

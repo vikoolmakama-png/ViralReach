@@ -229,13 +229,6 @@ def register():
                 new_code,
                 referred_by
             ))
-            if referred_by:
-                cur.execute("""
-                    UPDATE users
-                    SET referral_balance = COALESCE(referral_balance,0) + 5000
-                    WHERE id=%s AND membership='Premium'
-                """, (referred_by,))
-
             conn.commit()
             flash("Account created successfully. Please login.", "success")
             return redirect(url_for("login"))
@@ -260,7 +253,7 @@ def upgrade_membership():
     cur = conn.cursor()
     try:
         cur.execute("""
-            SELECT membership, COALESCE(wallet_balance_kobo,0)
+            SELECT membership, COALESCE(wallet_balance_kobo,0), referred_by
             FROM users WHERE id=%s FOR UPDATE
         """, (session["user_id"],))
         member = cur.fetchone()
@@ -297,6 +290,15 @@ def upgrade_membership():
                 INSERT INTO membership_transactions (user_id, amount_kobo, status)
                 VALUES (%s, 100000, 'completed')
             """, (session["user_id"],))
+
+            referred_by = member[2]
+            if referred_by:
+                cur.execute("""
+                    UPDATE users
+                    SET referral_balance = COALESCE(referral_balance,0) + 2500
+                    WHERE id=%s AND membership='Premium'
+                """, (referred_by,))
+
             conn.commit()
             flash("Premium upgrade successful! 100 welcome coins credited.", "success")
     except Exception:

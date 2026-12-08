@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highest Earners | Viral Reach</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+body{background:#061326;color:white;margin:0;padding:18px;font-family:Arial,sans-serif}
+.leaderboard{max-width:650px;margin:25px auto;background:linear-gradient(145deg,#102c4b,#071629);border:1px solid #164d70;border-radius:20px;padding:22px}
+h1{text-align:center;color:#00eaff}
+.subtitle{text-align:center;color:#a9c4d8;font-size:14px;margin-bottom:24px}
+.earner{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:15px 10px;border-bottom:1px solid #ffffff18}
+.rank{font-size:20px;font-weight:bold;color:#00eaff}
+.name{font-weight:bold;overflow-wrap:anywhere}
+.total{color:#20e6a0;font-weight:bold;text-align:right}
+.details{font-size:11px;color:#a9c4d8;margin-top:5px}
+.empty{text-align:center;color:#a9c4d8;padding:25px}
+.back{display:block;text-align:center;background:#087eaa;color:white;text-decoration:none;padding:14px;border-radius:12px;margin-top:22px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="leaderboard">
+<h1>🏆 Highest Earners</h1>
+<p class="subtitle">Top 50 members ranked by combined task and referral earnings.</p>
+
+{% if earners %}
+    {% for person in earners %}
+    <div class="earner">
+        <div class="rank">
+            {% if person.rank == 1 %}🥇
+            {% elif person.rank == 2 %}🥈
+            {% elif person.rank == 3 %}🥉
+            {% else %}{{ person.rank }}{% endif %}
+        </div>
+        <div>
+            <div class="name">{{ person.username }}</div>
+            <div class="details">
+                Task: {{ "{:,.0f}".format(person.task) }} points ·
+                Referral: {{ "{:,.0f}".format(person.referral) }} points
+            </div>
+        </div>
+        <div class="total">₦{{ "{:,.2f}".format(person.total / 10) }}</div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty">No earnings have been recorded yet.</div>
+{% endif %}
+
+<a class="back" href="{{ url_for('dashboard') }}">← BACK TO DASHBOARD</a>
+</div>
+</body>
+</html>

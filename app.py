@@ -391,7 +391,7 @@ def feature_page(feature):
         "withdrawal": "Withdrawal",
         "referrals": "Refer & Earn",
         "referral-history": "Tap and Earn",
-        "task-history": "Task History",
+        "task-history": "Highest Earners",
         "transactions": "Transaction History",
         "upgrade": "Upgrade Membership"
     }
@@ -401,6 +401,42 @@ def feature_page(feature):
     if not title:
         return redirect(url_for("dashboard"))
 
+
+    if feature == "task-history":
+        conn = get_db()
+        cur = conn.cursor()
+        try:
+            cur.execute("""
+                SELECT username,
+                       COALESCE(task_balance, 0) AS task_earnings,
+                       COALESCE(referral_balance, 0) AS referral_earnings,
+                       COALESCE(task_balance, 0) +
+                       COALESCE(referral_balance, 0) AS total_earnings
+                FROM users
+                WHERE COALESCE(is_active, TRUE) = TRUE
+                ORDER BY total_earnings DESC, id ASC
+                LIMIT 50
+            """)
+            rows = cur.fetchall()
+
+            earners = []
+            for rank, row in enumerate(rows, 1):
+                earners.append({
+                    "rank": rank,
+                    "username": row[0],
+                    "task": row[1],
+                    "referral": row[2],
+                    "total": row[3]
+                })
+
+            return render_template(
+                "highest_earners.html",
+                title="Highest Earners",
+                earners=earners
+            )
+        finally:
+            cur.close()
+            conn.close()
 
     if feature == "transactions":
         conn = get_db()

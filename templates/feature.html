@@ -132,7 +132,7 @@ async function processTaps() {
 
             pointsDisplay.textContent = data.points;
             nairaDisplay.textContent = "₦" + (data.points / 10).toFixed(2);
-            message.textContent = "+" + (data.taps * 10) + " POINTS ADDED!";
+            message.textContent = "+" + (data.taps * 50) + " POINTS ADDED!";
         }
     } catch (error) {
         queuedTaps = 0;
@@ -197,7 +197,7 @@ button.addEventListener("click", async () => {
         }
 
         message.textContent = data.success
-            ? "+10 POINTS ADDED SUCCESSFULLY!"
+            ? "+50 POINTS ADDED SUCCESSFULLY!"
             : (data.message || "Tap failed. Try again.");
     } catch (error) {
         message.textContent = "Connection problem. Try again.";

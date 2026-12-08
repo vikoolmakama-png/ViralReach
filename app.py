@@ -951,7 +951,7 @@ def tap_earn():
     try:
         cur.execute("""
             UPDATE users
-            SET task_balance = COALESCE(task_balance, 0) + (%s * 10),
+            SET task_balance = COALESCE(task_balance, 0) + (%s * 50),
                 last_tap_at = NOW()
             WHERE id = %s
             RETURNING task_balance

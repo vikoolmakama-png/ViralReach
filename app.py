@@ -901,30 +901,36 @@ def tap_earn():
     ):
         return jsonify({"success": False, "message": "Security check failed."}), 400
 
+    try:
+        count = int(request.form.get("count", "1"))
+    except (TypeError, ValueError):
+        count = 1
+
+    count = max(1, min(count, 20))
+
     conn = get_db()
     cur = conn.cursor()
     try:
         cur.execute("""
             UPDATE users
-            SET coins = COALESCE(coins,0) + 10, last_tap_at = NOW()
-            WHERE id=%s
-            RETURNING coins
-        """, (session["user_id"],))
-        row = cur.fetchone()
+            SET task_balance = COALESCE(task_balance, 0) + (%s * 10),
+                last_tap_at = NOW()
+            WHERE id = %s
+            RETURNING task_balance
+        """, (count, session["user_id"]))
 
-        if row:
-            conn.commit()
-            return jsonify({"success": True, "points": row[0]})
-
-        conn.rollback()
-        cur.execute("SELECT COALESCE(coins,0) FROM users WHERE id=%s",
-                    (session["user_id"],))
         row = cur.fetchone()
+        if not row:
+            conn.rollback()
+            return jsonify({"success": False, "message": "Account not found."}), 404
+
+        conn.commit()
         return jsonify({
-            "success": False,
-            "message": "Please wait one second before tapping again.",
-            "points": row[0] if row else 0
-        }), 429
+            "success": True,
+            "points": row[0],
+            "taps": count
+        })
+
     except Exception:
         conn.rollback()
         app.logger.exception("Tap and Earn failed")
@@ -932,7 +938,6 @@ def tap_earn():
     finally:
         cur.close()
         conn.close()
-
 
 
 @app.route("/logout")

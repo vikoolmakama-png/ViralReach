@@ -99,48 +99,47 @@ let processing = false;
 
 button.addEventListener("click", () => {
     queuedTaps++;
-    message.textContent = queuedTaps + " tap(s) queued...";
+    message.textContent = "Taps queued: " + queuedTaps;
     processTaps();
 });
 
 async function processTaps() {
-    if (processing) return;
+    if (processing || queuedTaps === 0) return;
+
     processing = true;
-    button.disabled = true;
 
     try {
         while (queuedTaps > 0) {
-            queuedTaps--;
+            const count = Math.min(queuedTaps, 20);
+            queuedTaps -= count;
 
             const response = await fetch("/tap-earn/tap", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                },
-                body: "csrf_token=" + encodeURIComponent({{ tap_csrf|tojson }})
+                headers: {"Content-Type": "application/x-www-form-urlencoded"},
+                body: new URLSearchParams({
+                    csrf_token: {{ tap_csrf|tojson }},
+                    count: count
+                })
             });
 
             const data = await response.json();
 
-            if (data.points !== undefined) {
-                pointsDisplay.textContent = data.points;
-                nairaDisplay.textContent = "₦" + (data.points / 10).toFixed(2);
-            }
-
-            if (!data.success) {
+            if (!response.ok || !data.success) {
                 queuedTaps = 0;
                 message.textContent = data.message || "Tap failed. Try again.";
                 break;
             }
 
-            message.textContent = "+10 POINTS ADDED SUCCESSFULLY!";
+            pointsDisplay.textContent = data.points;
+            nairaDisplay.textContent = "₦" + (data.points / 10).toFixed(2);
+            message.textContent = "+" + (data.taps * 10) + " POINTS ADDED!";
         }
     } catch (error) {
         queuedTaps = 0;
         message.textContent = "Connection problem. Please try again.";
     } finally {
         processing = false;
-        button.disabled = false;
+        if (queuedTaps > 0) processTaps();
     }
 }
 </script>

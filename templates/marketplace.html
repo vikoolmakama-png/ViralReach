@@ -41,7 +41,11 @@ h1,h2{color:#00eaff}
 {% for item in listings %}
 <div class="listing">
 {% if item[5] %}
+{% if item[5].startswith('https://') %}
+<img src="{{ item[5] }}" alt="{{ item[1] }}" onerror="this.remove()">
+{% else %}
 <img src="{{ url_for('static', filename='marketplace_uploads/' ~ item[5]) }}" alt="{{ item[1] }}" onerror="this.remove()">
+{% endif %}
 {% endif %}
 <div class="listing-content">
 <h2>{{ item[1] }}</h2>

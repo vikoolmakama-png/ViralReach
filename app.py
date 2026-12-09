@@ -2,6 +2,8 @@ from flask import Flask, render_template, request, redirect, url_for, flash, ses
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 import psycopg2
+import cloudinary
+import cloudinary.uploader
 import os
 import secrets
 import getpass
@@ -10,6 +12,13 @@ from decimal import Decimal, InvalidOperation
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "viralreach-change-this-secret")
+
+cloudinary.config(
+    cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.environ.get("CLOUDINARY_API_KEY"),
+    api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
+    secure=True
+)
 
 def get_db():
     database_url = os.environ.get("DATABASE_URL")
@@ -724,6 +733,10 @@ def ensure_marketplace_table(cur):
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    cur.execute("""
+        ALTER TABLE marketplace_listings
+        ALTER COLUMN image_filename TYPE TEXT
+    """)
 
 
 @app.route("/marketplace")
@@ -811,12 +824,17 @@ def marketplace_create():
             flash("Image must be JPG, JPEG, PNG or WEBP.")
             return redirect(url_for("marketplace_page"))
 
-        upload_dir = os.path.join(
-            app.root_path, "static", "marketplace_uploads"
-        )
-        os.makedirs(upload_dir, exist_ok=True)
-        filename = secrets.token_hex(16) + extension
-        image.save(os.path.join(upload_dir, filename))
+        try:
+            result = cloudinary.uploader.upload(
+                image,
+                folder="viralreach/marketplace",
+                resource_type="image"
+            )
+            filename = result["secure_url"]
+        except Exception:
+            app.logger.exception("Cloudinary marketplace upload failed")
+            flash("Image upload failed. Please try again.")
+            return redirect(url_for("marketplace_page"))
 
     conn = get_db()
     cur = conn.cursor()

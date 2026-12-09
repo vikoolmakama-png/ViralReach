@@ -16,7 +16,7 @@ h1,h2{color:#00eaff}
 .post-btn{background:#087bff;color:white;margin:12px 0;box-shadow:0 4px 12px #087bff55}
 .post-btn:hover{background:#005bd1}
 .listing{background:linear-gradient(145deg,#102b46,#0b1d32);border:1px solid #1c5275;border-radius:18px;margin:22px 0;overflow:hidden;box-shadow:0 8px 25px #0004;transition:transform .2s,border-color .2s}.listing:hover{transform:translateY(-3px);border-color:#00c9ee}
-.listing img{width:100%;max-height:340px;object-fit:cover;display:block;background:#0b1d32}
+.listing img{width:100%;max-height:340px;object-fit:contain;display:block;background:#091a2c}.listing-content{padding:24px}.price-wrap{background:linear-gradient(110deg,#073d43,#102f46);border:1px solid #168b88;border-radius:13px;padding:14px 17px;margin:16px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.price-label{font-size:11px;letter-spacing:1.5px;color:#a6cbd1;text-transform:uppercase}.price{font-size:25px;color:#35edb0;font-weight:800}.listing-content h2{font-size:23px}.contact-box{margin-top:22px}
 .listing-content{padding:22px}.listing-content h2{font-size:21px;line-height:1.35;margin:0 0 12px;color:#eafaff}.description{color:#c5d7e8;line-height:1.7;margin:18px 0;white-space:pre-wrap;overflow-wrap:anywhere}.contact-box{background:#071a2c;border:1px solid #20506d;border-radius:12px;padding:14px;margin-top:18px}.contact-label{display:block;color:#8fb6cc;font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}.contact-value{color:#21e6b0;font-weight:bold;font-size:16px;overflow-wrap:anywhere}.date-label{margin-top:16px;color:#829eb5;font-size:12px}
 .price{font-size:21px;color:#20e6a0;font-weight:bold}
 .muted{color:#abc2d4;font-size:13px}
@@ -41,11 +41,14 @@ h1,h2{color:#00eaff}
 {% for item in listings %}
 <div class="listing">
 {% if item[5] %}
-<img src="{{ url_for('static', filename='marketplace_uploads/' ~ item[5]) }}" alt="Product image">
+<img src="{{ url_for('static', filename='marketplace_uploads/' ~ item[5]) }}" alt="{{ item[1] }}" onerror="this.remove()">
 {% endif %}
 <div class="listing-content">
 <h2>{{ item[1] }}</h2>
-<div class="price">{{ item[3] }}</div>
+<div class="price-wrap">
+<span class="price-label">Selling price</span>
+<span class="price">₦{{ "{:,.0f}".format(item[3]|float) }}</span>
+</div>
 <p class="description">{{ item[2] }}</p>
 <div class="contact-box">
 <span class="contact-label">Contact details</span>

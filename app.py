@@ -777,6 +777,37 @@ def marketplace_page():
     )
 
 
+@app.route("/marketplace/delete/<int:listing_id>", methods=["POST"])
+def delete_marketplace_listing(listing_id):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    conn = get_db()
+    cur = conn.cursor()
+
+    try:
+        ensure_marketplace_table(cur)
+        cur.execute("""
+            DELETE FROM marketplace_listings
+            WHERE id=%s AND seller_id=%s
+        """, (listing_id, session["user_id"]))
+
+        if cur.rowcount == 1:
+            flash("Your marketplace listing has been deleted.")
+        else:
+            flash("Listing not found or you are not its owner.")
+
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
+    return redirect(url_for("marketplace_page"))
+
+
 @app.route("/marketplace/post")
 def marketplace_post_page():
     if "user_id" not in session:

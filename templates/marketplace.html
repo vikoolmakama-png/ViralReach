@@ -8,16 +8,16 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#061326;color:#fff;font-family:Arial,sans-serif;padding:15px}
-.wrap{max-width:850px;margin:auto}
+.wrap{max-width:950px;margin:auto;padding-bottom:30px}
 .card{background:#10243b;border:1px solid #164d70;border-radius:16px;padding:18px;margin:15px 0}
 h1,h2{color:#00eaff}
 .back,.post-btn{display:inline-block;padding:13px 18px;border-radius:9px;font-weight:bold;text-decoration:none}
 .back{background:#164d70;color:white}
 .post-btn{background:#087bff;color:white;margin:12px 0;box-shadow:0 4px 12px #087bff55}
 .post-btn:hover{background:#005bd1}
-.listing{background:#10243b;border:1px solid #24506d;border-radius:15px;margin:15px 0;overflow:hidden}
-.listing img{width:100%;max-height:300px;object-fit:cover}
-.listing-content{padding:17px}
+.listing{background:linear-gradient(145deg,#102b46,#0b1d32);border:1px solid #1c5275;border-radius:18px;margin:22px 0;overflow:hidden;box-shadow:0 8px 25px #0004;transition:transform .2s,border-color .2s}.listing:hover{transform:translateY(-3px);border-color:#00c9ee}
+.listing img{width:100%;max-height:340px;object-fit:cover;display:block;background:#0b1d32}
+.listing-content{padding:22px}.listing-content h2{font-size:21px;line-height:1.35;margin:0 0 12px;color:#eafaff}.description{color:#c5d7e8;line-height:1.7;margin:18px 0;white-space:pre-wrap;overflow-wrap:anywhere}.contact-box{background:#071a2c;border:1px solid #20506d;border-radius:12px;padding:14px;margin-top:18px}.contact-label{display:block;color:#8fb6cc;font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}.contact-value{color:#21e6b0;font-weight:bold;font-size:16px;overflow-wrap:anywhere}.date-label{margin-top:16px;color:#829eb5;font-size:12px}
 .price{font-size:21px;color:#20e6a0;font-weight:bold}
 .muted{color:#abc2d4;font-size:13px}
 .notice{padding:12px;background:#173d50;border-radius:9px;margin:10px 0}
@@ -46,13 +46,12 @@ h1,h2{color:#00eaff}
 <div class="listing-content">
 <h2>{{ item[1] }}</h2>
 <div class="price">{{ item[3] }}</div>
-<p>{{ item[2] }}</p>
-<p><strong>Seller:</strong> {{ item[7] }} (@{{ item[6] }})</p>
-<p><strong>Contact seller:</strong> {{ item[4] }}</p>
-<p class="muted">{{ item[8].strftime('%d %b %Y') if item[8] else '' }}</p>
-{% if item[9] == user_id %}
-<span class="notice">Your listing</span>
-{% endif %}
+<p class="description">{{ item[2] }}</p>
+<div class="contact-box">
+<span class="contact-label">Contact details</span>
+<span class="contact-value">{{ item[4] }}</span>
+</div>
+<p class="date-label">Published {{ item[8].strftime('%d %b %Y') if item[8] else '' }}</p>
 </div>
 </div>
 {% endfor %}

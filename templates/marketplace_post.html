@@ -24,8 +24,8 @@ button{width:100%;margin-top:18px;background:#087bff;color:white}
 <a class="back" href="{{ url_for('marketplace_page') }}">← Back to Marketplace</a>
 <div class="card">
 <h1>＋ Post Your Listing</h1>
-<p>Your balance: <strong>{{ coins }} coins</strong></p>
-<p class="muted">Publishing each listing costs 1,000 coins.</p>
+<p>Your balance: <strong>{{ points }} points</strong></p>
+<p class="muted">Publishing each listing costs 1,000 points.</p>
 
 <form method="POST" action="{{ url_for('marketplace_create') }}" enctype="multipart/form-data">
 <label>Product or service title</label>
@@ -43,7 +43,7 @@ button{width:100%;margin-top:18px;background:#087bff;color:white}
 <label>Product image (optional)</label>
 <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
 
-<button type="submit">Publish Listing — 1,000 Coins</button>
+<button type="submit">Publish Listing — 1,000 Points</button>
 </form>
 </div>
 </div>

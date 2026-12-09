@@ -27,6 +27,11 @@ h1,h2{color:#00eaff}
 <div class="wrap">
 <a class="back" href="{{ url_for('dashboard') }}">← Dashboard</a>
 <h1>🛍️ Viral Reach Marketplace</h1>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="notice">{{ message }}</div>
+  {% endfor %}
+{% endwith %}
 <p class="muted">Discover products and services advertised by all members.</p>
 
 <a class="post-btn" href="{{ url_for('marketplace_post_page') }}">＋ Post Listing</a>

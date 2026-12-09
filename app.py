@@ -747,10 +747,10 @@ def marketplace_page():
     """)
     listings = cur.fetchall()
 
-    cur.execute("SELECT COALESCE(coins,0) FROM users WHERE id=%s",
+    cur.execute("SELECT COALESCE(task_balance,0) FROM users WHERE id=%s",
                 (session["user_id"],))
     row = cur.fetchone()
-    coins = row[0] if row else 0
+    points = row[0] if row else 0
 
     cur.close()
     conn.commit()
@@ -759,7 +759,7 @@ def marketplace_page():
     return render_template(
         "marketplace.html",
         listings=listings,
-        coins=coins,
+        points=points,
         user_id=session["user_id"]
     )
 
@@ -772,15 +772,15 @@ def marketplace_post_page():
     conn = get_db()
     cur = conn.cursor()
     cur.execute(
-        "SELECT COALESCE(coins,0) FROM users WHERE id=%s",
+        "SELECT COALESCE(task_balance,0) FROM users WHERE id=%s",
         (session["user_id"],)
     )
     row = cur.fetchone()
-    coins = row[0] if row else 0
+    points = row[0] if row else 0
     cur.close()
     conn.close()
 
-    return render_template("marketplace_post.html", coins=coins)
+    return render_template("marketplace_post.html", points=points)
 
 
 @app.route("/marketplace/create", methods=["POST"])
@@ -825,7 +825,7 @@ def marketplace_create():
         ensure_marketplace_table(cur)
 
         cur.execute("""
-            SELECT COALESCE(coins,0)
+            SELECT COALESCE(task_balance,0)
             FROM users
             WHERE id=%s
             FOR UPDATE
@@ -834,18 +834,18 @@ def marketplace_create():
 
         if not member or member[0] < 1000:
             conn.rollback()
-            flash("You need at least 1,000 coins to publish a listing.")
+            flash("You need at least 1,000 points to publish a listing.")
             return redirect(url_for("marketplace_page"))
 
         cur.execute("""
             UPDATE users
-            SET coins = coins - 1000
-            WHERE id=%s AND COALESCE(coins,0) >= 1000
+            SET task_balance = task_balance - 1000
+            WHERE id=%s AND COALESCE(task_balance,0) >= 1000
         """, (session["user_id"],))
 
         if cur.rowcount != 1:
             conn.rollback()
-            flash("Insufficient coins. You need 1,000 coins.")
+            flash("Insufficient points. You need 1,000 points.")
             return redirect(url_for("marketplace_page"))
 
         cur.execute("""
@@ -859,7 +859,7 @@ def marketplace_create():
         ))
 
         conn.commit()
-        flash("Your listing has been published! 1,000 coins deducted.")
+        flash("Your listing has been published! 1,000 points deducted.")
 
     except Exception:
         conn.rollback()

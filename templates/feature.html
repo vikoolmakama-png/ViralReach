@@ -103,7 +103,7 @@ button.addEventListener("click", () => {
     message.textContent = "Taps waiting: " + queuedTaps;
 
     clearTimeout(tapTimer);
-    tapTimer = setTimeout(processTaps, 100);
+    tapTimer = setTimeout(processTaps, 25);
 });
 
 async function processTaps() {
@@ -176,44 +176,5 @@ async function processTaps() {
 </div>
 </div>
 
-{% if is_tap_earn %}
-<script>
-const button = document.getElementById("tapButton");
-const message = document.getElementById("tapMessage");
-let sending = false;
-
-button.addEventListener("click", async () => {
-    if (sending) return;
-    sending = true;
-    button.disabled = true;
-    message.textContent = "Adding points...";
-
-    try {
-        const response = await fetch("/tap-earn/tap", {
-            method: "POST",
-            headers: {"Content-Type": "application/x-www-form-urlencoded"},
-            body: "csrf_token=" + encodeURIComponent({{ tap_csrf|tojson }})
-        });
-
-        const data = await response.json();
-
-        if (data.points !== undefined) {
-            document.getElementById("points").textContent = data.points;
-            document.getElementById("naira").textContent =
-                "₦" + (data.points / 10).toFixed(2);
-        }
-
-        message.textContent = data.success
-            ? "+50 POINTS ADDED SUCCESSFULLY!"
-            : (data.message || "Tap failed. Try again.");
-    } catch (error) {
-        message.textContent = "Connection problem. Try again.";
-    } finally {
-        sending = false;
-        button.disabled = false;
-    }
-});
-</script>
-{% endif %}
 </body>
 </html>

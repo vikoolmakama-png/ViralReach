@@ -43,51 +43,6 @@ TAP<br>+50 POINTS
 
 <div class="tap-message" id="tapMessage" aria-live="polite">Ready! Start tapping.</div>
 <p class="conversion">10 points = ₦1</p>
-{% elif title == "Deposit" %}
-{% with messages = get_flashed_messages() %}
-{% for message in messages %}
-<p style="color:#ffcf70;font-size:14px">{{ message }}</p>
-{% endfor %}
-{% endwith %}
-
-{% if session.get('deposit_amount_kobo') %}
-<div style="margin:20px 0;padding:22px 16px;background:linear-gradient(145deg,#123e60,#071629);border:1px solid #00d9ff;border-radius:20px;text-align:center;box-shadow:0 8px 25px #0006">
-    <div style="font-size:12px;letter-spacing:2px;color:#8ecde5">YOUR DEPOSIT AMOUNT</div>
-    <div style="font-size:32px;font-weight:900;color:#20e6a0;margin:8px 0">
-        ₦{{ '{:,.2f}'.format(session.get('deposit_amount_kobo',0)/100) }}
-    </div>
-    <div style="height:1px;background:#ffffff22;margin:18px 0"></div>
-    <div style="color:#9dbbd0;font-size:12px;letter-spacing:2px">BANK NAME</div>
-    <h2 style="color:#00eaff;margin:7px 0 18px">Flutterwave MFB</h2>
-    <div style="color:#9dbbd0;font-size:12px;letter-spacing:2px">ACCOUNT NUMBER</div>
-    <div id="depositAccount" style="font-size:29px;font-weight:900;letter-spacing:2px;color:white;margin:10px 0">9606192934</div>
-    <button type="button" id="copyAccount" style="width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(90deg,#00c6e8,#087eaa);color:white;font-size:15px;font-weight:900;cursor:pointer">
-        📋 COPY ACCOUNT NUMBER
-    </button>
-    <div id="copyMessage" style="color:#20e6a0;font-size:13px;margin-top:9px" aria-live="polite"></div>
-    <div style="color:#9dbbd0;font-size:12px;letter-spacing:2px;margin-top:20px">ACCOUNT NAME</div>
-    <h3 style="color:#20e6a0;margin:7px 0">CELESTINA OPEYEMI</h3>
-</div>
-
-<p style="color:#ffcf70;font-size:13px">
-    Transfer exactly the amount shown above. After transferring, enter the name on the sending account below.
-</p>
-
-<form method="POST" action="{{ url_for('feature_page', feature='deposit') }}" style="text-align:left">
-    <input type="hidden" name="step" value="payment">
-    <label style="display:block;color:white;margin:16px 0 6px">Sender's name</label>
-    <input type="text" name="sender_name" maxlength="150" required placeholder="Name on sending account" style="width:100%;padding:14px;border-radius:10px;background:#061326;color:white;border:1px solid #164d70;font-size:16px">
-    <button type="submit" style="width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:#087eaa;color:white;font-weight:bold;font-size:16px">
-        I HAVE MADE PAYMENT
-    </button>
-</form>
-
-<form method="GET" action="{{ url_for('feature_page', feature='deposit') }}">
-    <button type="submit" style="width:100%;margin-top:10px;padding:12px;border:1px solid #164d70;border-radius:10px;background:transparent;color:#9dbbd0">
-        CHANGE AMOUNT
-    </button>
-</form>
-
 <script>
 const button = document.getElementById("tapButton");
 const message = document.getElementById("tapMessage");
@@ -169,6 +124,53 @@ async function processTaps() {
     }
 }
 </script>
+
+{% elif title == "Deposit" %}
+{% with messages = get_flashed_messages() %}
+{% for message in messages %}
+<p style="color:#ffcf70;font-size:14px">{{ message }}</p>
+{% endfor %}
+{% endwith %}
+
+{% if session.get('deposit_amount_kobo') %}
+<div style="margin:20px 0;padding:22px 16px;background:linear-gradient(145deg,#123e60,#071629);border:1px solid #00d9ff;border-radius:20px;text-align:center;box-shadow:0 8px 25px #0006">
+    <div style="font-size:12px;letter-spacing:2px;color:#8ecde5">YOUR DEPOSIT AMOUNT</div>
+    <div style="font-size:32px;font-weight:900;color:#20e6a0;margin:8px 0">
+        ₦{{ '{:,.2f}'.format(session.get('deposit_amount_kobo',0)/100) }}
+    </div>
+    <div style="height:1px;background:#ffffff22;margin:18px 0"></div>
+    <div style="color:#9dbbd0;font-size:12px;letter-spacing:2px">BANK NAME</div>
+    <h2 style="color:#00eaff;margin:7px 0 18px">Flutterwave MFB</h2>
+    <div style="color:#9dbbd0;font-size:12px;letter-spacing:2px">ACCOUNT NUMBER</div>
+    <div id="depositAccount" style="font-size:29px;font-weight:900;letter-spacing:2px;color:white;margin:10px 0">9606192934</div>
+    <button type="button" id="copyAccount" style="width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(90deg,#00c6e8,#087eaa);color:white;font-size:15px;font-weight:900;cursor:pointer">
+        📋 COPY ACCOUNT NUMBER
+    </button>
+    <div id="copyMessage" style="color:#20e6a0;font-size:13px;margin-top:9px" aria-live="polite"></div>
+    <div style="color:#9dbbd0;font-size:12px;letter-spacing:2px;margin-top:20px">ACCOUNT NAME</div>
+    <h3 style="color:#20e6a0;margin:7px 0">CELESTINA OPEYEMI</h3>
+</div>
+
+<p style="color:#ffcf70;font-size:13px">
+    Transfer exactly the amount shown above. After transferring, enter the name on the sending account below.
+</p>
+
+<form method="POST" action="{{ url_for('feature_page', feature='deposit') }}" style="text-align:left">
+    <input type="hidden" name="step" value="payment">
+    <label style="display:block;color:white;margin:16px 0 6px">Sender's name</label>
+    <input type="text" name="sender_name" maxlength="150" required placeholder="Name on sending account" style="width:100%;padding:14px;border-radius:10px;background:#061326;color:white;border:1px solid #164d70;font-size:16px">
+    <button type="submit" style="width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:#087eaa;color:white;font-weight:bold;font-size:16px">
+        I HAVE MADE PAYMENT
+    </button>
+</form>
+
+<form method="GET" action="{{ url_for('feature_page', feature='deposit') }}">
+    <button type="submit" style="width:100%;margin-top:10px;padding:12px;border:1px solid #164d70;border-radius:10px;background:transparent;color:#9dbbd0">
+        CHANGE AMOUNT
+    </button>
+</form>
+
+
 
 {% else %}
 <div class="tap-sub">Enter the amount you want to deposit.</div>

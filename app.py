@@ -169,6 +169,15 @@ def init_db():
     """)
 
     cur.execute("""
+        ALTER TABLE users
+        ADD COLUMN IF NOT EXISTS tap_daily_points BIGINT DEFAULT 0
+    """)
+    cur.execute("""
+        ALTER TABLE users
+        ADD COLUMN IF NOT EXISTS tap_daily_date DATE
+    """)
+
+    cur.execute("""
         ALTER TABLE withdrawals
         ADD COLUMN IF NOT EXISTS wallet_type VARCHAR(20) DEFAULT 'task'
     """)
@@ -997,25 +1006,75 @@ def tap_earn():
 
     conn = get_db()
     cur = conn.cursor()
+
     try:
         cur.execute("""
             UPDATE users
-            SET task_balance = COALESCE(task_balance, 0) + (%s * 50),
-                last_tap_at = NOW()
+            SET tap_daily_points = CASE
+                    WHEN tap_daily_date IS DISTINCT FROM
+                         (NOW() AT TIME ZONE 'Africa/Lagos')::date
+                    THEN 0
+                    ELSE COALESCE(tap_daily_points, 0)
+                END,
+                tap_daily_date = (NOW() AT TIME ZONE 'Africa/Lagos')::date
             WHERE id = %s
-            RETURNING task_balance
-        """, (count, session["user_id"]))
+        """, (session["user_id"],))
+
+        cur.execute("""
+            SELECT COALESCE(tap_daily_points, 0), task_balance
+            FROM users
+            WHERE id = %s
+            FOR UPDATE
+        """, (session["user_id"],))
 
         row = cur.fetchone()
+
         if not row:
             conn.rollback()
             return jsonify({"success": False, "message": "Account not found."}), 404
 
+        daily_points, current_balance = row
+        remaining = max(0, 2000 - daily_points)
+
+        if remaining == 0:
+            conn.commit()
+            return jsonify({
+                "success": False,
+                "limit_reached": True,
+                "daily_points": daily_points,
+                "remaining": 0,
+                "message": "You have reached your 2,000-point daily limit. Come back tomorrow!"
+            }), 429
+
+        awarded = min(count * 50, remaining)
+        actual_taps = awarded // 50
+
+        cur.execute("""
+            UPDATE users
+            SET task_balance = COALESCE(task_balance, 0) + %s,
+                tap_daily_points = tap_daily_points + %s,
+                last_tap_at = NOW()
+            WHERE id = %s
+            RETURNING task_balance, tap_daily_points
+        """, (awarded, awarded, session["user_id"]))
+
+        result = cur.fetchone()
         conn.commit()
+
+        reached_limit = result[1] >= 2000
+
         return jsonify({
             "success": True,
-            "points": row[0],
-            "taps": count
+            "points": result[0],
+            "taps": actual_taps,
+            "awarded": awarded,
+            "daily_points": result[1],
+            "remaining": 2000 - result[1],
+            "limit_reached": reached_limit,
+            "message": (
+                "Daily limit reached! Come back tomorrow."
+                if reached_limit else "Points added successfully!"
+            )
         })
 
     except Exception:

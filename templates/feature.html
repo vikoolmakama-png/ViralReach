@@ -97,8 +97,11 @@ const nairaDisplay = document.getElementById("naira");
 let queuedTaps = 0;
 let processing = false;
 let tapTimer = null;
+let limitReached = false;
 
 button.addEventListener("click", () => {
+    if (limitReached) return;
+
     queuedTaps++;
     message.textContent = "Taps waiting: " + queuedTaps;
 
@@ -107,12 +110,12 @@ button.addEventListener("click", () => {
 });
 
 async function processTaps() {
-    if (processing || queuedTaps === 0) return;
+    if (processing || queuedTaps === 0 || limitReached) return;
 
     processing = true;
 
     try {
-        while (queuedTaps > 0) {
+        while (queuedTaps > 0 && !limitReached) {
             const count = Math.min(queuedTaps, 20);
             queuedTaps -= count;
 
@@ -131,7 +134,14 @@ async function processTaps() {
 
             if (!response.ok || !data.success) {
                 queuedTaps = 0;
-                message.textContent = data.message || "Tap failed. Try again.";
+
+                if (data.limit_reached) {
+                    limitReached = true;
+                    button.disabled = true;
+                    message.textContent = "Daily limit reached! Come back tomorrow.";
+                } else {
+                    message.textContent = data.message || "Tap failed. Try again.";
+                }
                 break;
             }
 
@@ -139,14 +149,23 @@ async function processTaps() {
             nairaDisplay.textContent =
                 "₦" + (data.points / 10).toFixed(2);
 
+            if (data.limit_reached || data.remaining === 0) {
+                limitReached = true;
+                queuedTaps = 0;
+                button.disabled = true;
+                message.textContent = "Daily limit reached! Come back tomorrow.";
+                break;
+            }
+
             message.textContent =
-                "+" + (data.taps * 50) + " POINTS ADDED!";
+                "+" + data.awarded + " POINTS ADDED! " +
+                data.remaining + " POINTS LEFT TODAY.";
         }
     } catch (error) {
         message.textContent = "Connection problem. Please try again.";
     } finally {
         processing = false;
-        if (queuedTaps > 0) processTaps();
+        if (queuedTaps > 0 && !limitReached) processTaps();
     }
 }
 </script>
